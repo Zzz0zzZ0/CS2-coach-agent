@@ -1,10 +1,12 @@
 """Local analysis history. Reading a run never executes it or contacts Redis/LLMs."""
 import hashlib
 import json
+import logging
 import sqlite3
 import subprocess
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
+from threading import Event, Thread
 from pathlib import Path
 
 from app.core.config import settings
@@ -18,7 +20,21 @@ class AnalysisRunStore:
     def __init__(self):
         self.path = (Path(__file__).resolve().parents[2] / settings.ANALYSIS_RUN_DB).resolve()
 
+    def reserve_upload(self, task_id, metadata):
+        return self._insert(task_id, metadata, "DELIVERY_UNKNOWN")
+
+    def acknowledge_upload(self, task_id, *, rejected=False):
+        # A fast worker may already have claimed or completed this task.
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            return db.execute("""UPDATE runs SET status=?, error=?, updated_at=?
+                WHERE id=? AND status='DELIVERY_UNKNOWN'""",
+                ("FAILURE" if rejected else "QUEUED", "PublishRejected" if rejected else None,
+                 time.time(), task_id)).rowcount == 1
+
     def start(self, task_id, metadata):
+        return self._insert(task_id, metadata, "STARTED")
+
+    def _insert(self, task_id, metadata, status):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         try:
             version = subprocess.check_output(['git', 'rev-parse', 'HEAD'],
@@ -33,8 +49,38 @@ class AnalysisRunStore:
             db.execute('''CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY,
                 run_id TEXT, event_json TEXT)''')
             db.execute('CREATE INDEX IF NOT EXISTS events_by_run ON events(run_id, seq)')
-            return db.execute('INSERT OR IGNORE INTO runs VALUES (?,?,?,?,?,?,NULL,NULL,NULL)',
-                (task_id, 'STARTED', now, now, version, json.dumps(metadata))).rowcount == 1
+            inserted = db.execute('INSERT OR IGNORE INTO runs VALUES (?,?,?,?,?,?,NULL,NULL,NULL)',
+                (task_id, status, now, now, version, json.dumps(metadata))).rowcount == 1
+            if inserted or status != "STARTED":
+                return inserted
+            return db.execute("""UPDATE runs SET status='STARTED', updated_at=?, code_commit=?, metadata=?
+                WHERE id=? AND status IN ('QUEUED', 'DELIVERY_UNKNOWN')""",
+                (now, version, json.dumps(metadata), task_id)).rowcount == 1
+
+    def touch(self, task_id):
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            return db.execute("UPDATE runs SET updated_at=? WHERE id=? AND status='STARTED'",
+                              (time.time(), task_id)).rowcount == 1
+
+    @contextmanager
+    def heartbeat(self, task_id, interval=15):
+        stop = Event()
+
+        def pulse():
+            while not stop.wait(interval):
+                try:
+                    if not self.touch(task_id):
+                        return
+                except sqlite3.Error:
+                    logging.getLogger(__name__).exception("Worker heartbeat failed for %s", task_id)
+
+        thread = Thread(target=pulse, daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            thread.join(timeout=6)
 
     def set_metadata(self, task_id, values):
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:

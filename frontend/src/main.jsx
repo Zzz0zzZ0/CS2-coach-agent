@@ -42,7 +42,8 @@ function formatNumber(value) {
 
 function statusLabel(status, resultStatus) {
   if (status === "SUCCESS" && resultStatus === "needs_review") return "执行完成 · 质量待审查";
-  return { PENDING: "排队中", STARTED: "已开始", SUCCESS: "已完成", FAILURE: "失败" }[status] || status || "待提交";
+  return { PENDING: "等待确认", QUEUED: "已投递，等待处理", DELIVERY_UNKNOWN: "投递未确认，请先勿重复上传",
+    UNKNOWN: "未找到任务或结果已过期", STALLED: "心跳超时，疑似中断", STARTED: "运行中", SUCCESS: "已完成", FAILURE: "失败" }[status] || status || "待提交";
 }
 
 function App() {
@@ -50,6 +51,9 @@ function App() {
   const [mode, setMode] = useState("demo_forensic");
   const [taskId, setTaskId] = useState(() => new URLSearchParams(window.location.search).get("task_id") || "");
   const [task, setTask] = useState(null);
+  const [paused, setPaused] = useState(false);
+  const [pollError, setPollError] = useState("");
+  const finished = task?.status === "SUCCESS" || task?.status === "FAILURE";
   const [recentRuns, setRecentRuns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -115,11 +119,11 @@ function App() {
   useEffect(() => { refreshBudget(); }, [task?.status]);
 
   useEffect(() => {
-    Promise.all([getGraphMaps(), getGraphStats(), compareGraphTeams(FEATURED_TEAMS), getGraphPlayers(null, 100)])
-      .then(([mapData, stats, comparison, playerData]) => {
+    getGraphStats().then(setGraphStats).catch(() => setGraphStats({}));
+    Promise.all([getGraphMaps(), compareGraphTeams(FEATURED_TEAMS), getGraphPlayers(null, 100)])
+      .then(([mapData, comparison, playerData]) => {
         setAllPlayers(playerData.players || []);
         setMaps(mapData.maps || []);
-        setGraphStats(stats);
         setTeamComparison(comparison.teams || []);
       })
       .catch((reason) => setError(reason.message));
@@ -183,29 +187,38 @@ function App() {
   }, [map]);
 
   useEffect(() => {
-    if (!taskId || task?.status === "SUCCESS" || task?.status === "FAILURE") return undefined;
-    let cancelled = false;
+    if (!taskId || finished || paused) return undefined;
+    const controller = new AbortController();
+    let timer;
+    let delay = 2000;
     const poll = async () => {
       try {
-        const next = await getTask(taskId);
-        if (!cancelled) setTask(next);
+        const next = await getTask(taskId, controller.signal);
+        if (controller.signal.aborted) return;
+        setTask(next);
+        setPollError("");
+        if (["SUCCESS", "FAILURE"].includes(next.status)) return;
       } catch (reason) {
-        if (!cancelled) setError(reason.message);
+        if (controller.signal.aborted) return;
+        setPollError(reason.message);
       }
+      timer = window.setTimeout(poll, delay);
+      delay = Math.min(15000, Math.round(delay * 1.5));
     };
     poll();
-    const timer = window.setInterval(poll, 2000);
     return () => {
-      cancelled = true;
-      window.clearInterval(timer);
+      controller.abort();
+      window.clearTimeout(timer);
     };
-  }, [taskId, task?.status]);
+  }, [taskId, finished, paused]);
 
   useEffect(() => {
     getAnalysisRuns().then(data => setRecentRuns(data.runs || [])).catch(reason => setError(reason.message));
   }, [task?.status]);
 
   function openRun(id) {
+    setPaused(false);
+    setPollError("");
     setTask(null);
     setError("");
     setTaskId(id);
@@ -219,14 +232,10 @@ function App() {
     if (!file) return setError("请选择一个 .dem 文件");
     setBusy(true);
     setError("");
-    setTask(null);
     try {
       const response = await uploadDemo(file, mode);
-      setTaskId(response.task_id);
-      const url = new URL(window.location.href);
-      url.searchParams.set("task_id", response.task_id);
-      window.history.replaceState(null, "", url);
-      setTask({ status: "PENDING", task_id: response.task_id });
+      openRun(response.task_id);
+      setTask({ status: response.status === "delivery_unknown" ? "DELIVERY_UNKNOWN" : "QUEUED", task_id: response.task_id });
     } catch (reason) {
       setError(reason.message);
     } finally {
@@ -292,12 +301,13 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand"><span className="brand-mark">◈</span><span>CS2 COACH</span><small>TACTICAL INTELLIGENCE CONSOLE</small></div>
-        <div className="top-status"><span className="pulse" /> API 8001 <span className="divider" /> GraphRAG online</div>
+        <div className="top-status">{graphStats.available === true && <span className="pulse" />}
+          GraphRAG {graphStats.available === true ? "可用" : graphStats.available === false ? "不可用" : "状态未知"}</div>
       </header>
 
       <main className="page-grid">
         <section className="hero">
-          <div><p className="eyebrow">MATCH REVIEW / GRAPH-ENHANCED</p><h1>把 Demo 变成<br /><em>可执行的战术判断。</em></h1><p className="hero-copy">上传一场比赛，观察 Supervisor、Milvus RAG 与 GraphRAG 如何共同生成带证据的职业级复盘。</p></div>
+          <div><p className="eyebrow">MATCH REVIEW / GRAPH-ENHANCED</p><h1>把 Demo 变成<br /><em>可执行的战术判断。</em></h1><p className="hero-copy">上传一场比赛，查看关键回合与本场证据。历史库可用时，可进一步核对独立比赛样本。</p></div>
           <div className="hero-orbit"><span>DEMO</span><span>RAG</span><span>GRAPH</span><b>CS2</b></div>
         </section>
 
@@ -328,6 +338,11 @@ function App() {
             </select>
           </label>}
           {task && <div className="task-line"><span className={`status-dot ${task.status === "SUCCESS" && task.result?.status !== "needs_review" ? "success" : task.status === "FAILURE" || task.result?.status === "needs_review" ? "danger" : ""}`} />任务 {task.task_id} · {statusLabel(task.status, task.result?.status)}</div>}
+          {taskId && !finished && <div className="task-line">
+            <button type="button" onClick={() => setPaused(value => !value)}>{paused ? "继续查询" : "暂停查询"}</button>
+            {task?.updated_at && <small>最近更新 {new Date(task.updated_at * 1000).toLocaleTimeString()}</small>}
+            {pollError && <span role="status">查询失败 · {pollError}</span>}
+          </div>}
         </section>
 
         <ExecutionTimeline task={task} />

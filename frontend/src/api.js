@@ -18,8 +18,8 @@ export function getAnalysisRuns() {
   return request("/api/tasks");
 }
 
-export function getTask(taskId) {
-  return request(`/api/tasks/${encodeURIComponent(taskId)}`);
+export function getTask(taskId, signal) {
+  return request(`/api/tasks/${encodeURIComponent(taskId)}`, { signal });
 }
 
 export function askAnalysis(taskId, kind, value, { detail = kind === 'round' ? 'full' : 'compact', expectedPayloadSha256, signal } = {}) {

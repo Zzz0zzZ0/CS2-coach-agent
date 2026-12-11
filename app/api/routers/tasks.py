@@ -1,4 +1,6 @@
 import sqlite3
+import time
+from app.core.config import settings
 from fastapi import APIRouter, HTTPException, Query, Request
 from celery.result import AsyncResult
 from app.core.celery_app import celery_app
@@ -23,16 +25,23 @@ def ask_saved_analysis(request: Request, task_id: str, kind: QuestionKind, round
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="Analysis history unavailable") from None
 
+def _display_run(run):
+    # A late pulse must restore the normal view without re-opening ownership.
+    if run["status"] == "STARTED" and time.time() - run["updated_at"] > settings.RUN_STALE_SECONDS:
+        return {**run, "status": "STALLED"}
+    return run
+
+
 @router.get("")
 def list_analysis_runs(limit: int = Query(default=20, ge=1, le=100)):
     try:
-        return {"runs": AnalysisRunStore().recent(limit)}
+        return {"runs": [_display_run(run) for run in AnalysisRunStore().recent(limit)]}
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="Analysis history unavailable") from None
 
 
 @router.get("/{task_id}")
-async def get_task_status(task_id: str):
+def get_task_status(task_id: str):
     """
     查询 MQ 中的异步任务状态和结果
     """
@@ -41,17 +50,15 @@ async def get_task_status(task_id: str):
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="Analysis history unavailable") from None
     if saved is not None:
-        return saved
-    task_result = AsyncResult(task_id, app=celery_app)
-    
-    response = {
-        "task_id": task_id,
-        "status": task_result.status,
-    }
-    
-    if task_result.status == "SUCCESS":
-        response["result"] = task_result.result
-    elif task_result.status == "FAILURE":
-        response["error"] = str(task_result.result)
-        
-    return response
+        return _display_run(saved)
+    try:
+        task_result = AsyncResult(task_id, app=celery_app)
+        state = task_result.status
+        response = {"task_id": task_id, "status": "UNKNOWN" if state == "PENDING" else state}
+        if state == "SUCCESS":
+            response["result"] = task_result.result
+        elif state == "FAILURE":
+            response["error"] = str(task_result.result)
+        return response
+    except Exception:
+        raise HTTPException(503, detail="Task backend unavailable") from None

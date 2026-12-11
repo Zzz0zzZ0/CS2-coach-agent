@@ -37,7 +37,8 @@ def _run_match_analysis(payload: MatchWebhookPayload, task_id: str):
     if cached is not None:
         return cached
     try:
-        return _analyze_owned_match(payload, task_id, store)
+        with store.heartbeat(task_id):
+            return _analyze_owned_match(payload, task_id, store)
     except BaseException as error:
         store.finish(task_id, error=type(error).__name__)
         raise
@@ -149,11 +150,16 @@ def parse_and_analyze_demo_task(
                                           "analysis_mode": analysis_mode})
     if cached is not None:
         return cached
+    with store.heartbeat(self.request.id):
+        return _parse_owned_demo(self, store, file_path_str, original_filename, is_high_quality, auto_delete, analysis_mode)
+
+
+def _parse_owned_demo(self, store, file_path_str, original_filename, is_high_quality, auto_delete, analysis_mode):
     logger.info(f"====== [Celery Worker] 开始解析实网 Demo: {file_path_str} ======")
     parsing = True
     started = time.monotonic()
-    store.event(self.request.id, {"node": "Parse", "status": "started", "attempt": 1, "at": time.time()})
     try:
+        store.event(self.request.id, {"node": "Parse", "status": "started", "attempt": 1, "at": time.time()})
         with open(file_path_str, "rb") as source:
             demo_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
         store.set_metadata(self.request.id, {"demo_sha256": demo_sha256})

@@ -162,3 +162,30 @@ def test_reanalysis_links_by_content_without_rewriting_old_result():
     assert store.get("new")["metadata"]["parser_version"] == "new"
     assert "previous_task_id" not in store.get("other")["metadata"]
     assert store.get("old")["result"] == {"report": "old"}
+
+
+def test_suspected_interruption_is_reversible_and_never_replays():
+    import time
+    store = AnalysisRunStore()
+    assert store.start("silent", {})
+    with sqlite3.connect(store.path) as db:
+        db.execute("UPDATE runs SET updated_at=? WHERE id='silent'", (time.time() - 7200,))
+    client = TestClient(app)
+    assert client.get("/api/tasks/silent").json()["status"] == "STALLED"
+    assert client.get("/api/tasks").json()["runs"][0]["status"] == "STALLED"
+    assert not store.start("silent", {})
+    assert store.get("silent")["status"] == "STARTED"
+    with store.heartbeat("silent", interval=0.01):
+        deadline = time.monotonic() + 3
+        while store.get("silent")["updated_at"] < time.time() - 60 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert client.get("/api/tasks/silent").json()["status"] == "STARTED"
+    store.finish("silent", result={"ok": True})
+    assert not store.touch("silent")
+    assert client.get("/api/tasks/silent").json()["status"] == "SUCCESS"
+
+
+def test_untracked_pending_is_not_proof_of_queue_delivery(monkeypatch):
+    from app.api.routers import tasks as api
+    monkeypatch.setattr(api, "AsyncResult", lambda *a, **kw: Mock(status="PENDING"))
+    assert TestClient(app).get("/api/tasks/unknown").json()["status"] == "UNKNOWN"

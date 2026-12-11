@@ -39,6 +39,8 @@ class Settings:
     # 消息队列配置 (Celery + Redis)
     CELERY_BROKER_URL: str = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
     CELERY_RESULT_BACKEND: str = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/1")
+    RUN_STALE_SECONDS: int = max(60, int(os.getenv("RUN_STALE_SECONDS", "180")))
+    MAX_DEMO_BYTES: int = int(os.getenv("MAX_DEMO_BYTES", "1073741824"))
     DEMO_DOWNLOAD_DIR: str = os.getenv("DEMO_DOWNLOAD_DIR", "data/demos")
     ANALYSIS_RUN_DB: str = os.getenv("ANALYSIS_RUN_DB", "data/runtime/analysis_runs.sqlite")
     GRAPH_DB_PATH: str = os.getenv("GRAPH_DB_PATH", "data/graph/cs2_graph.sqlite")
