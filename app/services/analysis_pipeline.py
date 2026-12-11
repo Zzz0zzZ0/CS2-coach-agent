@@ -2,7 +2,7 @@ from typing import Any
 
 from app.agentic.workflow import create_workflow_app
 from app.domain.analysis_models import AnalysisResult, MatchMetrics
-from app.domain.match_models import MatchWebhookPayload
+from app.domain.match_models import MatchWebhookPayload, validate_rounds
 
 
 class AnalysisPipeline:
@@ -14,6 +14,7 @@ class AnalysisPipeline:
         self.graph_client = graph_client
 
     async def analyze(self, payload: MatchWebhookPayload, on_event=None) -> AnalysisResult:
+        validate_rounds(payload.rounds)
         serialized_match = payload.model_dump()
         initial_state = {
             "match": serialized_match,

@@ -5,7 +5,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 from app.core.celery_app import celery_app
-from app.domain.match_models import MatchWebhookPayload
+from app.domain.match_models import MatchWebhookPayload, validate_rounds
 from app.core.providers import get_graph_client, get_llm, get_kb_client
 from app.core.config import settings
 from app.services.analysis_pipeline import AnalysisPipeline
@@ -47,6 +47,7 @@ def _analyze_owned_match(payload: MatchWebhookPayload, task_id: str, store):
     logger.info(f"====== [Celery Worker] 开始处理 Webhook 任务: {task_id} ======")
     logger.info(f"比赛 ID: {payload.match_id} | 地图名称: {payload.map_name}")
 
+    validate_rounds(payload.rounds)
     store.save_input(task_id, payload.model_dump())
     start = time.monotonic()
     store.event(task_id, {"node": "Initialize", "status": "started", "attempt": 1, "at": time.time()})

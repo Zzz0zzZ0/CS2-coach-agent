@@ -199,7 +199,7 @@ def create_retrieve_node(kb_client, graph_client=None):
                 "task_results": task_summary,
                 "retried_tasks": sorted(retry_tasks),
             },
-            "retrieval_available": bool(kb_client or graph_client),
+            "retrieval_available": bool(kb_client or (graph_client and graph_client.available())),
             "graph_available": bool(graph_client and graph_client.available()),
             "agent_trace": state.get("agent_trace", []) + [{
                 "node": "Retrieve",

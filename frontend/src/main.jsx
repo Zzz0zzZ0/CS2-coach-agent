@@ -379,6 +379,12 @@ function ReportVerification({ verification }) {
   return <section className="verification-card card" aria-label="报告核验详情">
     <div className="section-heading"><div><p className="eyebrow">REPORT / VERIFICATION</p><h2>报告核验详情</h2></div><span className="chip">{verification?.checks ? "来源一致性" : "旧版引用检查"}</span></div>
     {verification?.checks ? <>
+      {verification.input_quality && <p className="question-note">
+        已核对事件时间范围 {verification.input_quality.checked_rounds} / {verification.input_quality.total_rounds} 回合
+        {" · "}历史检索{({available: "有候选", no_match: "无匹配", unavailable: "不可用"})[verification.historical_availability] || "状态未知"}
+        {verification.input_quality.uncertain_rounds.length > 0 && " · 时间不明 R" + verification.input_quality.uncertain_rounds.join("、R")}
+        {verification.input_quality.conflicting_rounds.length > 0 && " · 时间冲突 R" + verification.input_quality.conflicting_rounds.join("、R")}
+      </p>}
       <div className="verification-checks">{verification.checks.map(check => <details key={check.id} data-check={check.id} data-status={check.status}>
         <summary>{check.status === "pass" ? "✓" : "!"} {labels[check.id] || check.id} · {check.status === "pass" ? "通过" : "需复核"}{check.checked_count != null && ` · ${check.checked_count} 项`}</summary>
         {check.reason && <p>{check.reason}</p>}{check.mismatch_count > 0 && <p>{check.mismatch_count} 处不一致</p>}

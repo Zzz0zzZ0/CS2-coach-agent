@@ -51,6 +51,8 @@ def create_verify_node():
                     or any(check["status"] != "pass" for check in facts["checks"])
                 ) else "pass",
                 **facts,
+                "historical_availability": ("available" if historical_ids else
+                                            "no_match" if state.get("retrieval_available") else "unavailable"),
                 "evidence_count": len(evidence_ids),
                 "current_evidence_count": len(current_ids),
                 "historical_evidence_count": len(historical_ids),

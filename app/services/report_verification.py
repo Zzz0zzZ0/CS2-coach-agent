@@ -6,6 +6,8 @@ not an independent parser, an NLP fact checker, or a coaching-quality judgment.
 
 from app.agentic.nodes.analyst_node import render_analyst_report
 from app.agentic.nodes.coach_node import _PRIORITIES, _render_report
+from app.domain.match_models import validate_rounds
+from app.services.round_windows import EVENT_FIELDS
 from app.services.metrics_service import build_current_match_evidence, calculate_metrics
 
 
@@ -32,6 +34,35 @@ def _check(name, expected, actual, checked_count):
             "mismatches": differences[:20]}
 
 
+def _input_quality(rounds):
+    uncertain, conflicts, timed = [], [], 0
+    for row in rounds:
+        number = row["round_number"]
+        if row.get("window_status") in {"missing_freeze", "ambiguous_freeze"}:
+            uncertain.append(number)
+            continue
+        start, freeze, end = (row.get(k) for k in ("start_tick", "freeze_end_tick", "end_tick"))
+        if freeze is None or end is None:
+            if row.get("window_status") or freeze is not None or end is not None:
+                uncertain.append(number)
+            continue
+        if (type(freeze) is not int or type(end) is not int or not 0 <= freeze <= end
+                or (start is not None and (type(start) is not int or not 0 <= start <= freeze))):
+            conflicts.append(number)
+            continue
+        ticks = [event.get("tick") for field in EVENT_FIELDS for event in row.get(field, [])]
+        if any(type(tick) is not int for tick in ticks):
+            uncertain.append(number)
+        elif any(not freeze <= tick <= end for tick in ticks):
+            conflicts.append(number)
+        else:
+            timed += 1
+    return {"timing": "checked" if timed == len(rounds) else
+            "partial" if timed or uncertain or conflicts else "not_provided",
+            "checked_rounds": timed, "total_rounds": len(rounds),
+            "uncertain_rounds": uncertain, "conflicting_rounds": conflicts}
+
+
 def verify_report_facts(state: dict) -> dict:
     result = {
         "scope": "deterministic_report_contract",
@@ -49,19 +80,22 @@ def verify_report_facts(state: dict) -> dict:
         return result
 
     rounds = match["rounds"]
-    numbers = [row.get("round_number") for row in rounds
-               if isinstance(row, dict)]
-    valid_numbers = (len(numbers) == len(rounds)
-                     and all(isinstance(n, int) and not isinstance(n, bool) and n >= 1 for n in numbers))
-    valid_numbers = valid_numbers and len(set(numbers)) == len(numbers)
-    if not valid_numbers:
+    try:
+        validate_rounds(rounds)
+    except ValueError:
         result["checks"] = [{"id": "source_input", "status": "fail",
-                             "reason": "round_numbers_must_be_unique_positive_integers"}]
+                             "reason": "empty_rounds" if not rounds else "round_numbers_must_be_unique_positive_integers"}]
         return result
 
     # The normalized event payload is the source of truth, never the report's
     # own metrics or evidence. This also catches jointly corrupted output fields.
     try:
+        quality = result["input_quality"] = _input_quality(rounds)
+        if quality["timing"] != "checked":
+            result["limitations"].append("部分或全部回合无法核对解冻与结束时间，来源一致性仅覆盖已提供的记录。")
+        if quality["uncertain_rounds"] or quality["conflicting_rounds"]:
+            result["checks"].append({"id": "source_input", "status": "fail",
+                                     "reason": "回合时间边界缺失、歧义或与事件冲突"})
         metrics = calculate_metrics(rounds)
         evidence = build_current_match_evidence(match, metrics)
     except (TypeError, ValueError, KeyError, AttributeError):
