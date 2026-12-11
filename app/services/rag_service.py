@@ -10,6 +10,7 @@ from langchain_core.vectorstores import VectorStore
 from langchain_core.documents import Document
 
 from app.services.relation_query_service import relation_intent, MESSAGES, relation_message
+from app.services.history_identity import SOURCE_FIELDS
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +95,8 @@ def explicit_entity_terms(query: str) -> list[str]:
 class MilvusHybridSearcher:
     """Small adapter for Milvus native dense + BM25 retrieval."""
 
-    def __init__(self, client: Any, collection_name: str, embeddings: Any):
+    def __init__(self, client: Any, collection_name: str, embeddings: Any, fields=()):
+        self.identity_fields = [field for field in SOURCE_FIELDS if field in fields]
         self.client = client
         self.collection_name = collection_name
         self.embeddings = embeddings
@@ -122,6 +124,7 @@ class MilvusHybridSearcher:
             ranker=RRFRanker(),
             limit=limit,
             output_fields=[
+                *self.identity_fields,
                 "map",
                 "side",
                 "tactic_type",
@@ -144,6 +147,7 @@ class MilvusHybridSearcher:
             metadata = {
                 key: entity.get(key)
                 for key in (
+                    *self.identity_fields,
                     "map",
                     "side",
                     "tactic_type",

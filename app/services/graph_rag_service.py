@@ -16,6 +16,7 @@ from app.services.rag_service import (
     Evidence, KnowledgeBaseClient, contains_entity, explicit_entity_terms,
 )
 from app.services.tactical_annotation_service import annotate_match
+from app.services.history_identity import indexed_demos
 from app.services.relation_query_service import search_relations
 
 logger = logging.getLogger(__name__)
@@ -296,12 +297,15 @@ class GraphRAGClient:
         self._create_schema(connection)
         node_count = edge_count = demo_count = 0
         try:
-            for demo_path in demo_paths:
-                parsed = TacticalDemoParser(str(demo_path)).parse_to_dict()
+            for demo_path, digest, batch in indexed_demos(demo_paths):
+                parser = TacticalDemoParser(str(demo_path))
+                parser.demo_sha256 = digest
+                parsed = parser.parse_to_dict()
                 rounds = parsed.get("rounds", []) if parsed else []
                 if not rounds:
                     logger.warning("Skipping demo without parsed rounds: %s", demo_path)
                     continue
+                parsed["dataset_version"] = batch
                 nodes, edges = self._graph_rows(demo_path, parsed)
                 connection.executemany(
                     "INSERT OR REPLACE INTO nodes "
@@ -1848,6 +1852,8 @@ class GraphRAGClient:
                 "winner": _text(round_data.get("winner")),
                 "reason": _text(round_data.get("reason")),
                 "parser_version": parsed.get("parser_version"),
+                "demo_sha256": parsed.get("demo_sha256"),
+                "dataset_version": parsed.get("dataset_version"),
                 "window_status": round_data.get("window_status"),
                 "participants": round_data.get("participants", []),
                 "participants_complete": bool(round_data.get("participants_complete", False)),
@@ -2062,7 +2068,13 @@ class GraphRAGClient:
         utility_throwers = Counter(event.get("thrower", "Unknown") for event in grenades)
         winners = Counter(row["properties"] and json.loads(row["properties"]).get("winner", "Unknown") for row, _ in selected)
         end_reasons = Counter(row["properties"] and json.loads(row["properties"]).get("reason", "Unknown") for row, _ in selected)
+        hashes = {json.loads(row["properties"]).get("demo_sha256") for row, _ in selected}
+        version = json.loads(selected[0][0]["properties"])
         properties = {
+            "dataset_version": version.get("dataset_version"),
+            "parser_version": version.get("parser_version"),
+            "member_matches": sorted(matches),
+            "member_hashes": sorted(hashes) if all(hashes) else [],
             "topic": topic,
             "rounds": len(selected),
             "matches": len(matches),
@@ -2482,7 +2494,8 @@ class GraphRAGClient:
     @staticmethod
     def _community_evidence(score: float, row: sqlite3.Row) -> Evidence:
         source_ids = json.loads(row["source_ids"])
-        topic = json.loads(row["properties"]).get("topic", "overview")
+        properties = json.loads(row["properties"])
+        topic = properties.get("topic", "overview")
         source = f"community:{row['community_id']}"
         content = (
             f"{row['summary']} Graph source paths: "
@@ -2499,6 +2512,10 @@ class GraphRAGClient:
                 "community_id": row["community_id"],
                 "topic": topic,
                 "context_level": "community_summary",
+                "member_matches": properties.get("member_matches", []),
+                "dataset_version": properties.get("dataset_version"),
+                "parser_version": properties.get("parser_version"),
+                "member_hashes": properties.get("member_hashes", []),
                 "source_round_count": len(source_ids),
             },
             score=float(score),
@@ -2623,6 +2640,9 @@ class GraphRAGClient:
                 "round_number": row["round_number"],
                 "topic": topic or "general",
                 "context_level": "graph_path",
+                "demo_sha256": props.get("demo_sha256"),
+                "dataset_version": props.get("dataset_version"),
+                "parser_version": props.get("parser_version"),
                 "tactical_labels": sorted(set(tactical_labels)),
                 "tactical_label_details": tactical_label_details,
             },

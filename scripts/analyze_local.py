@@ -2,7 +2,6 @@
 统一的本地分析 CLI，实现从 .dem 文件读取到大模型报告输出的一键流转。
 用法: python scripts/analyze_local.py [data/sample.dem]
 """
-import hashlib
 import sys
 import asyncio
 import logging
@@ -38,14 +37,12 @@ async def analyze_demo(demo_path: str):
 
     logger.info("=== [Phase 2: 编排节点流转] 唤醒 LangGraph 多智能体... ===")
     try:
-        with open(demo_path, "rb") as source:
-            demo_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
         payload = MatchWebhookPayload(
             match_id=match_id,
             map_name=map_name,
             rounds=demo_dict.get("rounds", []),
             extra_data={"source": "local_demo", "filename": demo_path,
-                        "demo_sha256": demo_sha256, "parser_version": demo_dict["parser_version"]},
+                        "demo_sha256": demo_dict["demo_sha256"], "parser_version": demo_dict["parser_version"]},
         )
         pipeline = AnalysisPipeline(get_llm(), get_kb_client())
         result = await pipeline.analyze(payload)

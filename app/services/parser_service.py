@@ -1,3 +1,4 @@
+import hashlib
 import os
 import json
 import logging
@@ -350,7 +351,12 @@ class TacticalDemoParser:
             except:
                 map_name = "Unknown"
                 
+            digest = getattr(self, "demo_sha256", None)
+            if not digest and os.path.isfile(self.demo_path):
+                with open(self.demo_path, "rb") as source:
+                    digest = hashlib.file_digest(source, "sha256").hexdigest()
             match_data = {
+                "demo_sha256": digest,
                 "match_id": os.path.basename(self.demo_path).split('.')[0],
                 "map_name": map_name,
                 "match_start_tick": match_start_tick,

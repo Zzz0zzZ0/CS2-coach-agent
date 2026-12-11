@@ -158,6 +158,7 @@ def parse_and_analyze_demo_task(
             demo_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
         store.set_metadata(self.request.id, {"demo_sha256": demo_sha256})
         parser = TacticalDemoParser(file_path_str)
+        parser.demo_sha256 = demo_sha256
         dem_dict = parser.parse_to_dict()
         
         if not dem_dict or not dem_dict.get("rounds"):

@@ -1,8 +1,10 @@
 import asyncio
 import logging
+from dataclasses import replace
 from typing import Any
 
 from app.agentic.states import GraphState
+from app.services.history_identity import current_identity, independent
 from app.services.rag_service import KnowledgeBaseClient, RetrievalResult
 from app.services.relation_query_service import relation_intent, MESSAGES, relation_message
 
@@ -109,10 +111,35 @@ def create_retrieve_node(kb_client, graph_client=None):
             return task, result, errors, graph_evidence
 
         task_results = await asyncio.gather(*(retrieve_task(task) for task in tasks))
+        identity = current_identity(state.get("match") or {})
+
+        def allowed(item):
+            return independent(_evidence_metadata(item), identity)
+
+        # Filter before computing coverage, selecting the top hits, or merging
+        # retries. Mixed community totals cannot be corrected by hiding links.
+        filtered = []
+        for task, result, error, graph_hits in task_results:
+            hits = [hit for hit in graph_hits if allowed(hit)]
+            removed = len(graph_hits) - len(hits)
+            if result:
+                kept = [hit for hit in result.evidence if allowed(hit)]
+                removed += len(result.evidence) - len(kept)
+                if len(kept) != len(result.evidence):
+                    relation = result.relation
+                    if relation:
+                        relation = {"status": "unknown", "reason": "source_not_independent", "complete": False}
+                        kept = []
+                    result = replace(result, evidence=kept, relation=relation,
+                                     confidence=result.confidence if kept else 0.0)
+            if removed:
+                error = f"{error} excluded {removed} overlapping or unidentified sources".strip()
+            filtered.append((task, result, error, hits))
+        task_results = filtered
         evidence_by_key = {
             _evidence_key(item): item
             for item in ([] if relation_plan else state.get("retrieval_evidence", []))
-            if _evidence_key(item)
+            if _evidence_key(item) and allowed(item)
         }
         task_summary = [
             item for item in ([] if relation_plan else state.get("retrieval_task_results", []))

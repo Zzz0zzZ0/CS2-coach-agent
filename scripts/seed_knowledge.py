@@ -27,6 +27,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from app.core.config import settings  # noqa: E402
 from app.core.providers import get_embeddings  # noqa: E402
 from app.services.parser_service import TacticalDemoParser  # noqa: E402
+from app.services.history_identity import indexed_demos, SOURCE_FIELDS  # noqa: E402
 
 logger = logging.getLogger(__name__)
 COLLECTION_NAME = "cs2_tactical_knowledge"
@@ -143,8 +144,11 @@ def _build_documents(demo_dir: Path) -> list[Document]:
     if not demo_paths:
         raise FileNotFoundError(f"No .dem files found in {demo_dir}")
 
-    for demo_path in demo_paths:
-        parsed = TacticalDemoParser(str(demo_path)).parse_to_dict()
+    for demo_path, digest, batch in indexed_demos(demo_paths):
+        parser = TacticalDemoParser(str(demo_path))
+        parser.demo_sha256 = digest
+        parsed = parser.parse_to_dict()
+        first_document = len(documents)
         rounds = parsed.get("rounds", []) if parsed else []
         if not rounds:
             logger.warning("Skipping demo without parsed rounds: %s", demo_path)
@@ -233,6 +237,9 @@ def _build_documents(demo_dir: Path) -> list[Document]:
                 )
             )
 
+        for document in documents[first_document:]:
+            document.metadata.update(demo_sha256=digest, parser_version=parsed["parser_version"],
+                                     dataset_version=batch)
     return documents
 
 
@@ -250,6 +257,8 @@ def seed_milvus_db(documents: list[Document], *, append: bool = False, collectio
     if append and client.has_collection(collection_name):
         fields = client.describe_collection(collection_name).get("fields", [])
         field_names = {field.get("name") for field in fields}
+        if not set(SOURCE_FIELDS).issubset(field_names):
+            raise RuntimeError("Build a new staging collection with source identity fields before appending")
         if "sparse" not in field_names:
             raise RuntimeError("现有集合不支持 BM25，请先用默认的 make seed 重建，不能对旧 dense 集合 append。")
     elif client.has_collection(collection_name):
@@ -259,6 +268,8 @@ def seed_milvus_db(documents: list[Document], *, append: bool = False, collectio
     if not append or not client.has_collection(collection_name):
         schema = client.create_schema(auto_id=True, enable_dynamic_field=False)
         schema.add_field(field_name="pk", datatype=DataType.INT64, is_primary=True, auto_id=True)
+        for field in SOURCE_FIELDS:
+            schema.add_field(field_name=field, datatype=DataType.VARCHAR, max_length=128, default_value="")
         schema.add_field(field_name="map", datatype=DataType.VARCHAR, max_length=65535)
         schema.add_field(field_name="side", datatype=DataType.VARCHAR, max_length=65535)
         schema.add_field(field_name="tactic_type", datatype=DataType.VARCHAR, max_length=65535)

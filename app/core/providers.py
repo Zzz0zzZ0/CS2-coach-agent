@@ -154,6 +154,7 @@ def get_kb_client():
             hybrid_searcher = None
             if settings.RAG_HYBRID_ENABLED and {"vector", "sparse"}.issubset(field_names):
                 hybrid_searcher = MilvusHybridSearcher(
+                    fields=field_names,
                     client=MilvusClient(uri=settings.MILVUS_URI, token=settings.MILVUS_TOKEN),
                     collection_name="cs2_tactical_knowledge",
                     embeddings=embeddings,
