@@ -23,6 +23,10 @@ class AnalysisRunStore:
     def reserve_upload(self, task_id, metadata):
         return self._insert(task_id, metadata, "DELIVERY_UNKNOWN")
 
+    def reserve_retry(self, task_id, parent, digest):
+        return self._insert(task_id, {"source": "payload", "retry_of": parent},
+                            "DELIVERY_UNKNOWN", expected_digest=digest)
+
     def acknowledge_upload(self, task_id, *, rejected=False):
         # A fast worker may already have claimed or completed this task.
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
@@ -34,7 +38,7 @@ class AnalysisRunStore:
     def start(self, task_id, metadata):
         return self._insert(task_id, metadata, "STARTED")
 
-    def _insert(self, task_id, metadata, status):
+    def _insert(self, task_id, metadata, status, expected_digest=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         try:
             version = subprocess.check_output(['git', 'rev-parse', 'HEAD'],
@@ -49,11 +53,22 @@ class AnalysisRunStore:
             db.execute('''CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY,
                 run_id TEXT, event_json TEXT)''')
             db.execute('CREATE INDEX IF NOT EXISTS events_by_run ON events(run_id, seq)')
+            if expected_digest is not None:
+                # Serialize check + reservation across concurrent API requests.
+                db.execute("BEGIN IMMEDIATE")
+                parent = metadata["retry_of"]
+                row = db.execute("SELECT input_json FROM runs WHERE id=? AND status='FAILURE'",
+                                 (parent,)).fetchone()
+                if not row or not row[0] or hashlib.sha256(row[0].encode()).hexdigest() != expected_digest:
+                    return False
+                if db.execute("""SELECT 1 FROM runs WHERE json_extract(metadata,'$.retry_of')=?
+                               AND error IS NOT 'PublishRejected' LIMIT 1""", (parent,)).fetchone():
+                    return False
             inserted = db.execute('INSERT OR IGNORE INTO runs VALUES (?,?,?,?,?,?,NULL,NULL,NULL)',
                 (task_id, status, now, now, version, json.dumps(metadata))).rowcount == 1
             if inserted or status != "STARTED":
                 return inserted
-            return db.execute("""UPDATE runs SET status='STARTED', updated_at=?, code_commit=?, metadata=?
+            return db.execute("""UPDATE runs SET status='STARTED', updated_at=?, code_commit=?, metadata=json_patch(metadata, ?)
                 WHERE id=? AND status IN ('QUEUED', 'DELIVERY_UNKNOWN')""",
                 (now, version, json.dumps(metadata), task_id)).rowcount == 1
 

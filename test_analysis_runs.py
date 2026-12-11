@@ -189,3 +189,67 @@ def test_untracked_pending_is_not_proof_of_queue_delivery(monkeypatch):
     from app.api.routers import tasks as api
     monkeypatch.setattr(api, "AsyncResult", lambda *a, **kw: Mock(status="PENDING"))
     assert TestClient(app).get("/api/tasks/unknown").json()["status"] == "UNKNOWN"
+
+
+def test_unclaimed_wait_is_visible_but_does_not_release_ownership():
+    store = AnalysisRunStore()
+    assert store.reserve_upload("slow", {"source": "demo"})
+    assert store.acknowledge_upload("slow")
+    with sqlite3.connect(store.path) as db:
+        db.execute("UPDATE runs SET updated_at=0 WHERE id='slow'")
+    client = TestClient(app)
+    assert client.get("/api/tasks/slow").json()["status"] == "QUEUE_DELAYED"
+    assert store.start("slow", {"source": "demo"})
+    assert client.get("/api/tasks/slow").json()["status"] == "STARTED"
+
+
+def test_only_one_retry_for_failed_saved_input(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    offline_worker(monkeypatch)
+    store = AnalysisRunStore()
+    client = TestClient(app)
+    assert store.start("parent", {"source": "payload"})
+    data = payload().model_dump()
+    data["extra_data"] = {"knowledge_approved": True}
+    store.save_input("parent", data)
+    publish = Mock()
+    monkeypatch.setattr(tasks.process_webhook_match_task, "apply_async", publish)
+    url = "/api/tasks/parent/retry"
+    assert client.post(url).status_code == 409
+    store.finish("parent", error="RuntimeError")
+    parent = store.get("parent")
+    response = client.post(url)
+    assert response.status_code == 202
+    child = response.json()["task_id"]
+    assert child != "parent"
+    assert client.post(url).status_code == 409
+    publish.assert_called_once()
+    options = publish.call_args.kwargs
+    assert options["task_id"] == child
+    assert not options["args"][0]["extra_data"].get("knowledge_approved")
+    tasks._run_match_analysis(MatchWebhookPayload(**options["args"][0]), child)
+    assert store.get(child)["metadata"]["retry_of"] == "parent"
+    assert store.get("parent") == parent
+    assert client.post("/api/tasks/" + child + "/retry").status_code == 409
+    assert client.post(url).status_code == 409
+
+
+def test_retry_requires_intact_snapshot_and_protects_unknown_delivery(monkeypatch):
+    client = TestClient(app)
+    store = AnalysisRunStore()
+    publish = Mock(side_effect=TimeoutError())
+    monkeypatch.setattr(tasks.process_webhook_match_task, "apply_async", publish)
+    for name in ("empty", "corrupt", "valid"):
+        store.start(name, {})
+        if name != "empty":
+            store.save_input(name, payload().model_dump())
+        store.finish(name, error="RuntimeError")
+    with sqlite3.connect(store.path) as db:
+        db.execute("UPDATE runs SET input_json='{}' WHERE id='corrupt'")
+    for name in ("empty", "corrupt"):
+        assert client.post(f"/api/tasks/{name}/retry").status_code == 409
+    response = client.post("/api/tasks/valid/retry")
+    assert response.status_code == 202
+    assert store.get(response.json()["task_id"])["status"] == "DELIVERY_UNKNOWN"
+    assert client.post("/api/tasks/valid/retry").status_code == 409
+    publish.assert_called_once()

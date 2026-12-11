@@ -18,6 +18,10 @@ export function getAnalysisRuns() {
   return request("/api/tasks");
 }
 
+export function retryAnalysis(id) {
+  return request(`/api/tasks/${encodeURIComponent(id)}/retry`, { method: "POST" });
+}
+
 export function getTask(taskId, signal) {
   return request(`/api/tasks/${encodeURIComponent(taskId)}`, { signal });
 }

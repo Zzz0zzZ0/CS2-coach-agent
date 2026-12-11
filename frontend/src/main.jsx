@@ -13,6 +13,7 @@ import {
   getSubgraph,
   getTeamTactics,
   getTask,
+  retryAnalysis,
   getAnalysisRuns,
   askAnalysis,
   searchGraph,
@@ -42,7 +43,7 @@ function formatNumber(value) {
 
 function statusLabel(status, resultStatus) {
   if (status === "SUCCESS" && resultStatus === "needs_review") return "执行完成 · 质量待审查";
-  return { PENDING: "等待确认", QUEUED: "已投递，等待处理", DELIVERY_UNKNOWN: "投递未确认，请先勿重复上传",
+  return { PENDING: "等待确认", QUEUED: "已投递，等待处理", QUEUE_DELAYED: "等待接收时间较长，请检查 Worker", DELIVERY_UNKNOWN: "投递未确认，请先勿重复上传",
     UNKNOWN: "未找到任务或结果已过期", STALLED: "心跳超时，疑似中断", STARTED: "运行中", SUCCESS: "已完成", FAILURE: "失败" }[status] || status || "待提交";
 }
 
@@ -227,6 +228,20 @@ function App() {
     window.history.replaceState(null, "", url);
   }
 
+  async function retrySaved() {
+    if (!window.confirm("使用已保存的输入重新分析？若已配置模型，可能产生新的用量。")) return;
+    setBusy(true);
+    try {
+      const next = await retryAnalysis(taskId);
+      openRun(next.task_id);
+      setTask(next);
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (!file) return setError("请选择一个 .dem 文件");
@@ -338,6 +353,9 @@ function App() {
             </select>
           </label>}
           {task && <div className="task-line"><span className={`status-dot ${task.status === "SUCCESS" && task.result?.status !== "needs_review" ? "success" : task.status === "FAILURE" || task.result?.status === "needs_review" ? "danger" : ""}`} />任务 {task.task_id} · {statusLabel(task.status, task.result?.status)}</div>}
+          {task?.metadata?.retry_of && <small>重试来源 {task.metadata.retry_of}</small>}
+          {task?.status === "FAILURE" && task.metadata?.payload_sha256 &&
+            <button type="button" disabled={busy} onClick={retrySaved}>使用已保存输入重试</button>}
           {taskId && !finished && <div className="task-line">
             <button type="button" onClick={() => setPaused(value => !value)}>{paused ? "继续查询" : "暂停查询"}</button>
             {task?.updated_at && <small>最近更新 {new Date(task.updated_at * 1000).toLocaleTimeString()}</small>}
