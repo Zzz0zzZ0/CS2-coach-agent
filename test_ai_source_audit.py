@@ -44,7 +44,7 @@ def test_source_audit_checks_aliases_and_preserves_evidence(tmp_path):
 
 def test_ai_packet_cannot_claim_human_review(tmp_path):
     inputs=setup_sources(tmp_path)
-    spec=json.loads(inputs[4].read_text())
+    spec=json.loads(inputs[4].read_text(encoding="utf-8"))
     spec['independent_human_review']=True
     inputs[4].write_text(json.dumps(spec))
     with pytest.raises(ValueError,match='human'):

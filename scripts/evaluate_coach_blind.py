@@ -63,7 +63,7 @@ def prepare(db_path, directory):
             cases.append(case)
     for map_name in ('Dust2', 'Mirage'):
         path = ROOT / f'datasets/evaluation/unseen_pipeline_pilot_v1_report_2396950_{map_name}.json'
-        result = json.loads(path.read_text())
+        result = json.loads(path.read_text(encoding="utf-8"))
         cases.append({key:result[key] for key in ('match_id','map_name','metrics','current_evidence')} | {'source':'previously_seen_pilot_report', 'source_sha256':digest(path)})
     if len(cases) != 6 or len({(c['match_id'], c['map_name']) for c in cases}) != 6:
         raise ValueError('Expected six distinct maps; no reselection after results')
@@ -116,12 +116,12 @@ class MeteredModel:
 
 
 def check_frozen(directory):
-    manifest = json.loads((directory / 'manifest.json').read_text())
+    manifest = json.loads((directory / 'manifest.json').read_text(encoding="utf-8"))
     if digest(directory / 'inputs.json') != manifest['inputs_sha256'] or manifest['model'] != MODEL:
         raise ValueError('Frozen inputs or model changed')
     if digest(__file__) != manifest['harness_sha256'] or any(digest(ROOT / path) != sha for path, sha in manifest['implementation_sha256'].items()):
         raise ValueError('Frozen implementation changed; create a separately versioned experiment')
-    return manifest, json.loads((directory / 'inputs.json').read_text())
+    return manifest, json.loads((directory / 'inputs.json').read_text(encoding="utf-8"))
 
 
 async def run(directory, output, llm):
@@ -209,14 +209,14 @@ def render_packet(packet):
 
 
 def score(packet_path, key_path, review_paths):
-    packet = json.loads(packet_path.read_text())
-    key = json.loads(key_path.read_text())
+    packet = json.loads(packet_path.read_text(encoding="utf-8"))
+    key = json.loads(key_path.read_text(encoding="utf-8"))
     packet_sha = digest(packet_path)
     if key['packet_sha256'] != packet_sha or set(key['assignments']) != {c['case_id'] for c in packet}:
         raise ValueError('Packet or method key mismatch')
     pending, reviewers, ratings = [], set(), []
     for path in review_paths:
-        review = json.loads(path.read_text())
+        review = json.loads(path.read_text(encoding="utf-8"))
         if review.get('packet_sha256') != packet_sha or review.get('method_key_sha256') != digest(key_path):
             raise ValueError('Review belongs to another packet')
         reviewer = review.get('reviewer_id','').strip()

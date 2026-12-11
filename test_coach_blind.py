@@ -51,7 +51,7 @@ def test_coach_blind_run_records_usage_and_keeps_identity_out_of_packet(frozen,t
     assert report['reported_tokens'] == 45
     assert report['quality_metrics'] is None
     assert report['status'] == 'awaiting_human_review'
-    packet = json.loads((tmp_path/'run/review/packet.json').read_text())
+    packet = json.loads((tmp_path/'run/review/packet.json').read_text(encoding="utf-8"))
     assert all(set(case['candidates']) == {'A','B'} for case in packet)
     assert all('selection_source' not in case and 'usage' not in case for case in packet)
     assert not (tmp_path/'run/review/method_key.json').exists()
@@ -95,9 +95,9 @@ def test_blank_review_is_pending_and_valid_fixture_scores_weight_matches(frozen,
     pending = experiment.score(packet,key,reviews)
     assert pending['status'] == 'pending_review'
     assert pending['quality_metrics'] is None
-    assignments = json.loads(key.read_text())['assignments']
+    assignments = json.loads(key.read_text(encoding="utf-8"))['assignments']
     for index, path in enumerate(reviews):
-        review = json.loads(path.read_text())
+        review = json.loads(path.read_text(encoding="utf-8"))
         review.update(reviewer_id=f'test-fixture-{index}',reviewed_at='2026-09-06',
                       independent_review_attestation=True,method_key_not_seen_attestation=True)
         for case_index, row in enumerate(review['ratings']):
@@ -110,7 +110,7 @@ def test_blank_review_is_pending_and_valid_fixture_scores_weight_matches(frozen,
     assert result['matches'] == 2
     assert result['maps'] == 3
     assert result['quality_metrics']['preference_counts']['tie'] == 6
-    bad = json.loads(reviews[1].read_text())
+    bad = json.loads(reviews[1].read_text(encoding="utf-8"))
     bad['reviewer_id'] = 'test-fixture-0'
     reviews[1].write_text(json.dumps(bad))
     with pytest.raises(ValueError,match='Duplicate reviewer'):
@@ -121,7 +121,7 @@ def test_review_cannot_score_different_packet_or_reversed_key(frozen,tmp_path):
     asyncio.run(experiment.run(frozen,tmp_path/'run',FakeModel()))
     packet, key = tmp_path/'run/review/packet.json', tmp_path/'run/method_key.json'
     reviews = [tmp_path/'run/review/reviewer_1.json']
-    original = json.loads(key.read_text())
+    original = json.loads(key.read_text(encoding="utf-8"))
     original['assignments']['case-01'] = {'A':'rule','B':'rule'}
     key.write_text(json.dumps(original))
     with pytest.raises(ValueError,match='another packet'):

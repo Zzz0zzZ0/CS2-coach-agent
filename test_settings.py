@@ -77,7 +77,7 @@ def test_permission_failure_leaves_existing_key_and_no_secret_temporary(tmp_path
     monkeypatch.setattr(providers, "_restrict_runtime_key_file", reject)
     with pytest.raises(PermissionError):
         providers.save_runtime_api_key("sk-test-1234567890abcdefghijklmnop")
-    assert key_file.read_text() == "previous-key"
+    assert key_file.read_text(encoding="utf-8") == "previous-key"
     assert list(tmp_path.iterdir()) == [key_file]
 
 

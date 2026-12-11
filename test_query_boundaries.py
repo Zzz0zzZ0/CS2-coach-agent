@@ -10,7 +10,7 @@ from langchain_core.documents import Document
 from app.services.graph_rag_service import GraphRAGClient
 from app.services.rag_service import KnowledgeBaseClient
 
-CASES = json.loads(Path('datasets/evaluation/retrieval_negatives_dev_v1.json').read_text())['cases']
+CASES = json.loads(Path('datasets/evaluation/retrieval_negatives_dev_v1.json').read_text(encoding="utf-8"))['cases']
 
 @pytest.fixture
 def graph(tmp_path):

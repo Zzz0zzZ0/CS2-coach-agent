@@ -87,7 +87,7 @@ def test_corpus_export_preserves_sources_and_never_overwrites(tmp_path):
     before = digest(source)
     result = export_corpus(source, destination)
     assert result["rounds"] == 1 and digest(source) == before
-    doc = json.loads(destination.read_text())
+    doc = json.loads(destination.read_text(encoding="utf-8"))
     assert "alpha bomb plant site B" in doc["text"]
     assert doc["events"][0]["id"] == "e1" and doc["links"] == [["PLANTS_BOMB", "e1"]]
     with pytest.raises(FileExistsError):

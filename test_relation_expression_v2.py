@@ -15,11 +15,11 @@ from app.agentic.nodes.retrieve_node import create_retrieve_node
 from test_relation_queries import relation_graph, ForbiddenStore
 
 CASE_PATH=Path('datasets/evaluation/relation_expression_v2_cases.json')
-CASES=json.loads(CASE_PATH.read_text())['cases']
+CASES=json.loads(CASE_PATH.read_text(encoding="utf-8"))['cases']
 
 
 def test_frozen_expression_manifest():
-    design=json.loads(Path('datasets/evaluation/relation_expression_v2_design.json').read_text())
+    design=json.loads(Path('datasets/evaluation/relation_expression_v2_design.json').read_text(encoding="utf-8"))
     assert hashlib.sha256(CASE_PATH.read_bytes()).hexdigest()==design['cases_sha256']
 
 

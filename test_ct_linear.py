@@ -52,7 +52,7 @@ def test_linear_model_is_causal_and_permutation_translation_invariant():
 
 @pytest.mark.parametrize("problem", ["version", "shape", "scale", "nan"])
 def test_invalid_model_rejected(tmp_path, problem):
-    model = json.loads(MODEL.read_text())
+    model = json.loads(MODEL.read_text(encoding="utf-8"))
     if problem == "version":
         model["feature_version"] = "unmatched-version"
     elif problem == "shape":
