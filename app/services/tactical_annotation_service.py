@@ -372,7 +372,10 @@ def annotate_match(
             events=events,
             labels=labels,
         )
-        records.append(record.model_dump(mode="json"))
+        entry = record.model_dump(mode="json")
+        if parsed.get("parser_version"):
+            entry.update(parser_version=parsed["parser_version"], window_status=round_data["window_status"])
+        records.append(entry)
     return records
 
 
@@ -402,7 +405,8 @@ def summarize_annotations(records: list[dict]) -> dict:
             for label in record.get("labels", [])
         )
         tick_boundary_violations += sum(
-            not record.get("start_tick", 0) < event.get("tick", 0) <= record.get("end_tick", 0)
+            not (record["freeze_end_tick"] if record.get("freeze_end_tick") is not None
+                 else record.get("start_tick", 0) + 1) <= event.get("tick", 0) <= record.get("end_tick", 0)
             for event in record.get("events", [])
         )
     return {

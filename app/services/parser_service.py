@@ -7,6 +7,8 @@ import pandas as pd
 
 from demoparser2 import DemoParser
 
+from app.services.round_windows import PARSER_VERSION, match_windows, partition_events
+
 logger = logging.getLogger(__name__)
 
 class TacticalDemoParser:
@@ -253,9 +255,13 @@ class TacticalDemoParser:
         ends = self._parse_event("round_end")
         if "round" in ends:
             ends = ends[ends["round"] > 0]
+        interruptions = []
         if "winner" in ends:
+            if "tick" in ends:
+                interruptions = ends.loc[ends["winner"].isna(), "tick"].dropna().astype(int).tolist()
             ends = ends[ends["winner"].notna()]
         boundary = 0
+        starts = pd.DataFrame()
         if not ends.empty and "tick" in ends:
             announcements = self._parse_event("round_announce_match_start")
             starts = self._parse_event("round_start")
@@ -267,7 +273,10 @@ class TacticalDemoParser:
                         boundary = int(candidates.max())
                         ends = ends[ends["tick"] > boundary]
             ends = ends.sort_values("tick")
-        return ends.reset_index(drop=True), boundary
+        ends = ends.reset_index(drop=True)
+        ends.attrs["starts"] = starts["tick"].dropna().astype(int).tolist() if "tick" in starts else []
+        ends.attrs["interruptions"] = interruptions
+        return ends, boundary
 
     def parse_round_rosters(self, round_ends=None, freeze_ends=None, start_tick=0) -> dict:
         """Capture the active roster at freeze end; incomplete snapshots stay explicit."""
@@ -282,12 +291,12 @@ class TacticalDemoParser:
             ends = ends[ends["winner"].notna()]
         if ends.empty or "tick" not in ends:
             return {}
-        round_ticks = {}
-        previous = start_tick
-        for number, end_tick in enumerate(ends["tick"], 1):
-            choices = freezes[(freezes["tick"] > previous) & (freezes["tick"] <= end_tick)]["tick"] if "tick" in freezes else []
-            round_ticks[number] = int(min(choices)) if len(choices) else None
-            previous = end_tick
+        windows = match_windows(
+            ends["tick"].astype(int).tolist(), ends.attrs.get("starts", []),
+            freezes["tick"].dropna().astype(int).tolist() if "tick" in freezes else [],
+            ends.attrs.get("interruptions", []), start_tick,
+        )
+        round_ticks = {number: w["freeze_end_tick"] for number, w in windows.items()}
         ticks = sorted({tick for tick in round_ticks.values() if tick is not None})
         frame = self._parse_ticks(["team_name", "team_clan_name"], ticks) if ticks else pd.DataFrame()
         result = {}
@@ -304,7 +313,7 @@ class TacticalDemoParser:
                     }
             roster = list(participants.values())
             complete = len(roster) == 10 and all(sum(p["side"] == side for p in roster) == 5 for side in ("T", "CT"))
-            result[number] = {"participants": roster, "participants_complete": complete, "roster_tick": tick}
+            result[number] = {**windows[number], "participants": roster, "participants_complete": complete, "roster_tick": tick}
         return result
 
     def parse_to_dict(self) -> dict:
@@ -345,6 +354,7 @@ class TacticalDemoParser:
                 "match_id": os.path.basename(self.demo_path).split('.')[0],
                 "map_name": map_name,
                 "match_start_tick": match_start_tick,
+                "parser_version": PARSER_VERSION,
                 "rounds": []
             }
 
@@ -358,8 +368,7 @@ class TacticalDemoParser:
                 
                 round_detail = {
                     "round_number": round_idx,
-                    "start_tick": self._safe_convert(prev_tick),
-                    "freeze_end_tick": None,
+                    "previous_end_tick": self._safe_convert(prev_tick) if position else None,
                     "end_tick": self._safe_convert(current_tick),
                     "winner": str(round_row.get("winner", "Unknown")),
                     "reason": str(round_row.get("reason", "Unknown")),
@@ -369,20 +378,13 @@ class TacticalDemoParser:
                     "plants": []
                 }
 
-                round_detail.update(rosters.get(round_idx, {}))
-                if not df_freeze_end.empty and "tick" in df_freeze_end.columns:
-                    freeze_ticks = df_freeze_end[
-                        (df_freeze_end["tick"] > prev_tick)
-                        & (df_freeze_end["tick"] <= current_tick)
-                    ]["tick"]
-                    if not freeze_ticks.empty:
-                        round_detail["freeze_end_tick"] = self._safe_convert(freeze_ticks.min())
-                
+                round_detail.update(rosters[round_idx])
+                # Gather the entire inter-end interval first so excluded events
+                # remain auditable. Only the live partition reaches metrics.
                 if not df_kills.empty and 'tick' in df_kills.columns:
                     kills_in_round = df_kills[(df_kills['tick'] > prev_tick) & (df_kills['tick'] <= current_tick)]
                     combat_kills = [kill for _, kill in kills_in_round.iterrows() if self._is_combat_kill(kill)]
                     if combat_kills:
-                        first_kill_tick = min(kill.get("tick") for kill in combat_kills)
                         for kill in combat_kills:
                             round_detail["kills"].append({
                                 "tick": self._safe_convert(kill.get("tick")),
@@ -406,7 +408,6 @@ class TacticalDemoParser:
                                 "attacker_blind": self._safe_convert(kill.get("attackerblind", False)),
                                 "weapon": str(kill.get("weapon", "Unknown")),
                                 "is_headshot": self._safe_convert(kill.get("headshot")),
-                                "is_first_kill": self._safe_convert(kill.get("tick") == first_kill_tick),
                                 "location": {
                                     "victim_xyz": [self._safe_convert(kill.get("user_X")), self._safe_convert(kill.get("user_Y")), self._safe_convert(kill.get("user_Z"))],
                                     "killer_xyz": [self._safe_convert(kill.get("attacker_X")), self._safe_convert(kill.get("attacker_Y")), self._safe_convert(kill.get("attacker_Z"))]
@@ -454,7 +455,7 @@ class TacticalDemoParser:
                             "flash_xyz": blind.get("flash_xyz", [None, None, None]),
                             "source": str(blind.get("source", "player_blind")),
                         }
-                        if blind.get("attribution"):
+                        if pd.notna(blind.get("attribution")) and blind.get("attribution"):
                             flash_blind["attribution"] = str(blind.get("attribution"))
                             flash_blind["attacker_candidates"] = blind.get("attacker_candidates", [])
                         round_detail["flash_blinds"].append(flash_blind)
@@ -474,6 +475,7 @@ class TacticalDemoParser:
                             "site_entity_id": self._safe_convert(plant.get("site")),
                         })
 
+                partition_events(round_detail)
                 match_data["rounds"].append(round_detail)
                 logger.info(f"✅ 第 {round_idx} 回合战术切片组装完毕 | 记录了 {len(round_detail['kills'])} 次击杀 & {len(round_detail['grenades'])} 次道具施放。")
                 round_idx += 1

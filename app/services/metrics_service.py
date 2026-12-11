@@ -244,6 +244,7 @@ def calculate_metrics(rounds: Any) -> Dict[str, Any]:
                     enemy_flash_blinds_by_team[attacker_team] += 1
             flash_blinds_total += 1
         round_summaries.append({
+            **({"window_status": round_data["window_status"]} if "window_status" in round_data else {}),
             "round_number": round_data.get("round_number", index),
             "winner_side": winner_side,
             "winner_team": winner_team or None,

@@ -150,3 +150,15 @@ def test_history_read_is_noncreating_and_corrupt_storage_returns_503():
     assert response.status_code == 503
     assert 'corrupt' not in response.text
     assert TestClient(app).get('/api/tasks?limit=101').status_code == 422
+
+
+def test_reanalysis_links_by_content_without_rewriting_old_result():
+    store = AnalysisRunStore()
+    for name, sha in [("old", "a"), ("other", "b"), ("new", "a")]:
+        store.start(name, {"source": "demo", "demo_sha256": sha * 64})
+        store.save_input(name, {"extra_data": {"parser_version": name}})
+        store.finish(name, {"report": name})
+    assert store.get("new")["metadata"]["previous_task_id"] == "old"
+    assert store.get("new")["metadata"]["parser_version"] == "new"
+    assert "previous_task_id" not in store.get("other")["metadata"]
+    assert store.get("old")["result"] == {"report": "old"}

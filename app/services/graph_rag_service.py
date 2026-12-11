@@ -1847,6 +1847,8 @@ class GraphRAGClient:
             round_props = {
                 "winner": _text(round_data.get("winner")),
                 "reason": _text(round_data.get("reason")),
+                "parser_version": parsed.get("parser_version"),
+                "window_status": round_data.get("window_status"),
                 "participants": round_data.get("participants", []),
                 "participants_complete": bool(round_data.get("participants_complete", False)),
                 "roster_tick": round_data.get("roster_tick"),

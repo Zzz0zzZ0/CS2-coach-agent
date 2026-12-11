@@ -56,6 +56,10 @@ def render_analyst_report(match: dict, metrics: dict) -> str:
         "**数据缺口**\n"
         f"- {flash_summary}。站位、沟通和战术意图也不能仅由上述计数确定。[C1]"
     )
+    uncertain = [str(r["round_number"]) for r in metrics.get("round_summaries", [])
+                 if r.get("window_status") in ("missing_freeze", "ambiguous_freeze")]
+    if uncertain:
+        report += "\n- 回合 " + "、".join(uncertain) + " 无可靠解冻时间，事件指标不可用。以上事件数仅覆盖可核对的回合。[C1]"
     return report
 
 

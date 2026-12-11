@@ -172,6 +172,7 @@ def parse_and_analyze_demo_task(
             rounds=dem_dict.get("rounds", []),
             extra_data={
                 "demo_sha256": demo_sha256,
+                "parser_version": dem_dict.get("parser_version", "unversioned"),
                 "source": "direct_upload", 
                 "filename": original_filename or Path(file_path_str).name,
                 "is_high_quality": is_high_quality,

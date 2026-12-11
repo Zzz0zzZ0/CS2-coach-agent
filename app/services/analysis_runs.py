@@ -49,6 +49,15 @@ class AnalysisRunStore:
             row = db.execute('SELECT metadata FROM runs WHERE id=?', (task_id,)).fetchone()
             metadata = json.loads(row[0])
             metadata.update({"match_id": payload.get("match_id"), "map": payload.get("map_name")})
+            if metadata.get("source") == "demo" and metadata.get("demo_sha256"):
+                metadata["parser_version"] = payload.get("extra_data", {}).get("parser_version", "unversioned")
+                previous = db.execute("""
+                    SELECT id FROM runs WHERE status='SUCCESS' AND id<>?
+                    AND json_extract(metadata,'$.demo_sha256')=?
+                    ORDER BY created_at DESC LIMIT 1
+                """, (task_id, metadata["demo_sha256"])).fetchone()
+                if previous:
+                    metadata["previous_task_id"] = previous[0]
             metadata['payload_sha256'] = hashlib.sha256(encoded.encode()).hexdigest()
             db.execute('UPDATE runs SET input_json=?, metadata=?, updated_at=? WHERE id=?',
                 (encoded, json.dumps(metadata), time.time(), task_id))

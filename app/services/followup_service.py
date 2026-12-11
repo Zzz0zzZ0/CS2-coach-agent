@@ -84,11 +84,17 @@ def answer_question(store, task_id, kind: QuestionKind, round_number=None, playe
         raise QuestionUnavailable(409, 'Saved input has invalid event structure') from None
     summaries = metrics['round_summaries']
     selected = []
+    unresolved = {i for i, r in enumerate(summaries)
+                  if r.get("window_status") in ("missing_freeze", "ambiguous_freeze")}
     unknown = 0
     if kind == 'round':
         selected = [i for i, r in enumerate(summaries) if r['round_number'] == round_number]
+        if unresolved.intersection(selected):
+            response.update(answer='回合时间边界不明，事件统计不可用。', unknown_rounds=1)
+            return response
         response['answer'] = f'当前解析记录中{"找到" if selected else "未找到"} R{round_number}。'
     elif kind == 'player':
+        unknown = len(unresolved)
         stats = metrics['players'].get(player)
         if stats is None:
             response['answer'] = '有效交战事件中没有该精确选手名，无法给出个人数据；这不等于此人未参赛。'
@@ -100,6 +106,9 @@ def answer_question(store, task_id, kind: QuestionKind, round_number=None, playe
                               f"首杀 {stats['first_kills']}。仅限当前输入，不代表历史水平；未计算 ADR 或战术能力。")
     else:
         for i, r in enumerate(summaries):
+            if i in unresolved:
+                unknown += 1
+                continue
             actors = [r['opening_team']] if kind == 'opening_losses' else r['plant_teams']
             if kind == 'post_plant_losses' and not r['plants']:
                 continue

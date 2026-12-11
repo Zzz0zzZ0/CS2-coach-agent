@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from app.services.metrics_service import calculate_metrics
@@ -30,6 +31,7 @@ def digest(path):
 def audit(raw, starts, candidate=None):
     counts = Counter(rounds=len(raw))
     expected, details, issues = [], [], []
+    normalized_blinds = 0
     if candidate is not None and len(raw) != len(candidate):
         raise ValueError("Round count changed")
     for row in raw:
@@ -44,6 +46,13 @@ def audit(raw, starts, candidate=None):
         for kind in FIELDS:
             live[kind] = []
             for event in row[kind]:
+                # Old pandas output filled absent optional attribution fields
+                # with NaN when another flash had multiple candidates.
+                candidates = event.get("attacker_candidates")
+                if (kind == "flash_blinds" and event.get("attribution") == "nan"
+                        and isinstance(candidates, float) and math.isnan(candidates)):
+                    event = {k: v for k, v in event.items() if k not in ("attribution", "attacker_candidates")}
+                    normalized_blinds += 1
                 tick = event["tick"]
                 if tick < freeze:
                     counts["early_" + kind] += 1
@@ -83,6 +92,7 @@ def audit(raw, starts, candidate=None):
         row["after"] = {k: b[k] for k in keys}
         counts["opening_team_changed"] += int(a["opening_team"] != b["opening_team"])
     return dict(counts={k: counts[k] for k in COUNTS}, rounds=details, issues=issues,
+                legacy_missing_attributions=normalized_blinds,
                 score_before=old["rounds_won_by_team"], score_after=new["rounds_won_by_team"],
                 conversions=new["opening_duels_by_team"], plants=new["plants_total"])
 
@@ -112,6 +122,7 @@ def run(demos, baseline, output, before=None):
             if not parsed.get("rounds") or parsed["map_name"] != record["map"]:
                 raise ValueError("Empty parse or unexpected map")
             if before:
+                json.dumps(parsed, allow_nan=False)
                 source = json.loads((before / f"{sha}.json").read_text(encoding="utf-8"))
                 if source["sha256"] != sha:
                     raise ValueError("Wrong source hash")
@@ -138,6 +149,7 @@ def run(demos, baseline, output, before=None):
             if report["score_before"] != report["score_after"]:
                 raise ValueError("Score changed")
             total.update(report["counts"])
+            total["legacy_missing_attributions"] += report["legacy_missing_attributions"]
             total["affected_demos"] += int(report["counts"]["affected_rounds"] > 0)
             result["verified"] += 1
             print(result["verified"], record["file"], flush=True)
