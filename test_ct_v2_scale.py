@@ -1,9 +1,53 @@
+import csv
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 from scripts.run_ct_v2_scale import ScaleModel, components, weights, subset, CFG
 from scripts.summarize_ct_v2_scale import METRICS, aggregate, check_fit
+from scripts.diagnose_ct_v2_scale import at_budget, checksum
+
+
+def test_learning_curve_receipt_and_figure_table():
+    file = Path("datasets/evaluation/ct_v2_scale.json")
+    receipt = json.loads(file.read_bytes())
+    diag = json.loads(file.with_name("ct_v2_scale_diagnostics.json").read_bytes())
+    figures = Path("docs/paper/figures/ct_v2_scale")
+    manifest = json.loads((figures / "manifest.json").read_bytes())
+    assert checksum(file) == diag["report_sha256"] == manifest["report_sha256"]
+    assert receipt["fits"] == receipt["replays"] == 180
+    assert len(receipt["records"]) == receipt["pairs"] == 90
+    with (figures / "source.csv").open() as f:
+        table = list(csv.DictReader(f))
+    assert len(table) == 35
+    for pct in CFG["percent"]:
+        level = receipt["levels"][str(pct)]
+        rows = [r for r in receipt["records"] if r["percent"] == pct]
+        calc = aggregate(rows, level["maps"])
+        assert json.loads(json.dumps(calc)) == level
+        assert len(diag["levels"][str(pct)]["observations"]) == 18
+        for r in rows:
+            for family in CFG["families"]:
+                result = r[family]
+                assert sum(result[k] for k in ("region", "distance", "survival")) == pytest.approx(
+                    result["test"], abs=1e-7)
+        series = {r["map"]: r for r in table if int(r["training_series_pct"]) == pct}
+        assert set(series) == set(level["maps"]) | {"Mean"}
+        for name, r in series.items():
+            expected = (level["metrics"] if name == "Mean" else level["maps"][name])["test"]
+            assert dict(graph=float(r["graph"]), mlp=float(r["mlp"]),
+                        gap=float(r["graph_minus_mlp"])) == expected
+
+
+def test_last_whole_epoch_without_future_or_best_selection():
+    history = [[1, 1., .3], [2, .8, .4], [3, .2, .1]]
+    # 129 windows at batch 128 take two optimizer steps including the partial batch.
+    assert at_budget(history, 129, 128, 5) == dict(epoch=2, updates=4, unused=1, validation=.4)
+    with pytest.raises(ValueError):
+        at_budget(history, 129, 128, 1)
 
 
 def test_nested_whole_series():

@@ -1,0 +1,1631 @@
+{
+  "scope": "Post hoc. Last whole source validation epoch within the 5% update budget per fold and seed. Varying unused steps. No target reselection, no claim of equal compute.",
+  "levels": {
+    "5": {
+      "leave_one_map_out": {
+        "G4__de_ancient": 0.003883132613441938,
+        "G4__de_anubis": 0.005131892024943773,
+        "G4__de_dust2": 0.0027827373165971573,
+        "G4__de_inferno": 0.0061318369245258976,
+        "G4__de_mirage": 0.004998487928757227,
+        "G4__de_nuke": 0.004970582078396871
+      },
+      "steps_per_100_epochs": 677.7777777777778,
+      "mean_matched_steps": 677.7777777777778,
+      "max_unused_fraction": 0.0,
+      "matched_validation": {
+        "graph": 0.07623782578391244,
+        "mlp": 0.07282390546355874
+      },
+      "observations": [
+        {
+          "fold": "G4__de_ancient",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.07543584848093791
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06982578252440154
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06767546968714089
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06685898257118017
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 42,
+          "budget": 600,
+          "graph": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06922571087054252
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06773563499655667
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 0,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07654544402917461
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07295430686478031
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.08203133447858665
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07678376203396317
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.0783600521612505
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07934352260528177
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.07496919282586549
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06812597614121817
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07817501941423509
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07294531155458545
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.07190970889822235
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06500452427948358
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.0739886152400163
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.07305768951597523
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 1,
+          "budget": 800,
+          "graph": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.07206312805704625
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06999474571554097
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07277322545060581
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.07000571947635313
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 0,
+          "budget": 500,
+          "graph": {
+            "epoch": 100,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.07259691920663443
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.07015181051619586
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.07461893315950434
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06949511359686847
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06945192417968414
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.060910930296534875
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.08594340426451562
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.08527698321775536
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 1,
+          "budget": 500,
+          "graph": {
+            "epoch": 100,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.09014841900970585
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.08950346384579284
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.08636851469675513
+          },
+          "mlp": {
+            "epoch": 100,
+            "updates": 700,
+            "unused": 0,
+            "validation": 0.08285603859158984
+          }
+        }
+      ]
+    },
+    "10": {
+      "leave_one_map_out": {
+        "G4__de_ancient": -0.001289043901419551,
+        "G4__de_anubis": 0.0004946347268445547,
+        "G4__de_dust2": 0.0013859420334793968,
+        "G4__de_inferno": -5.417835422740769e-05,
+        "G4__de_mirage": -0.0030061947437812347,
+        "G4__de_nuke": -0.0017884277022672756
+      },
+      "steps_per_100_epochs": 1294.4444444444443,
+      "mean_matched_steps": 673.3333333333334,
+      "max_unused_fraction": 0.015714285714285715,
+      "matched_validation": {
+        "graph": 0.0696917397718723,
+        "mlp": 0.06739029097667758
+      },
+      "observations": [
+        {
+          "fold": "G4__de_ancient",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 54,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.06468016157215502
+          },
+          "mlp": {
+            "epoch": 54,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.06251576666223557
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.0634464336050632
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06298256807554667
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 42,
+          "budget": 600,
+          "graph": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06760147951132321
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.06336710822573531
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 0,
+          "budget": 700,
+          "graph": {
+            "epoch": 58,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.0695243953081743
+          },
+          "mlp": {
+            "epoch": 58,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.06634068715056038
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06805822836814424
+          },
+          "mlp": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06732152594194579
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.0728123705964261
+          },
+          "mlp": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06823242631252256
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 53,
+            "updates": 795,
+            "unused": 5,
+            "validation": 0.0657305925979034
+          },
+          "mlp": {
+            "epoch": 53,
+            "updates": 795,
+            "unused": 5,
+            "validation": 0.06352071147616639
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 46,
+            "updates": 690,
+            "unused": 10,
+            "validation": 0.06576740877439978
+          },
+          "mlp": {
+            "epoch": 46,
+            "updates": 690,
+            "unused": 10,
+            "validation": 0.07009956501850832
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 50,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06658181916717192
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06175495206898388
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 50,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.0657607257297658
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 800,
+            "unused": 0,
+            "validation": 0.06290739845752953
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 1,
+          "budget": 800,
+          "graph": {
+            "epoch": 53,
+            "updates": 795,
+            "unused": 5,
+            "validation": 0.07031042328455825
+          },
+          "mlp": {
+            "epoch": 53,
+            "updates": 795,
+            "unused": 5,
+            "validation": 0.06506072654317674
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06794696273486625
+          },
+          "mlp": {
+            "epoch": 53,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06738533897936681
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 0,
+          "budget": 500,
+          "graph": {
+            "epoch": 45,
+            "updates": 495,
+            "unused": 5,
+            "validation": 0.06806401525148585
+          },
+          "mlp": {
+            "epoch": 45,
+            "updates": 495,
+            "unused": 5,
+            "validation": 0.06484514010549171
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.07065436987820552
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 600,
+            "unused": 0,
+            "validation": 0.0713095900118259
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 57,
+            "updates": 798,
+            "unused": 2,
+            "validation": 0.06359619414329196
+          },
+          "mlp": {
+            "epoch": 57,
+            "updates": 798,
+            "unused": 2,
+            "validation": 0.05552941687346196
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 54,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.08091542932232063
+          },
+          "mlp": {
+            "epoch": 54,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.08056950400313187
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 1,
+          "budget": 500,
+          "graph": {
+            "epoch": 50,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.08603755860138862
+          },
+          "mlp": {
+            "epoch": 50,
+            "updates": 500,
+            "unused": 0,
+            "validation": 0.08431710267673802
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 58,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.0769627474470575
+          },
+          "mlp": {
+            "epoch": 58,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.07496570899726909
+          }
+        }
+      ]
+    },
+    "25": {
+      "leave_one_map_out": {
+        "G4__de_ancient": -0.003270178105713077,
+        "G4__de_anubis": -0.008755163378070984,
+        "G4__de_dust2": -0.011474522169419576,
+        "G4__de_inferno": -0.009493582119302015,
+        "G4__de_mirage": -0.010514346083338708,
+        "G4__de_nuke": -0.010352442721801197
+      },
+      "steps_per_100_epochs": 3100,
+      "mean_matched_steps": 662.6666666666666,
+      "max_unused_fraction": 0.04857142857142857,
+      "matched_validation": {
+        "graph": 0.06739713869459366,
+        "mlp": 0.06410411970077316
+      },
+      "observations": [
+        {
+          "fold": "G4__de_ancient",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 22,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.06393560972268399
+          },
+          "mlp": {
+            "epoch": 22,
+            "updates": 594,
+            "unused": 6,
+            "validation": 0.060885559533288
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 21,
+            "updates": 588,
+            "unused": 12,
+            "validation": 0.06179457639517093
+          },
+          "mlp": {
+            "epoch": 21,
+            "updates": 588,
+            "unused": 12,
+            "validation": 0.05884000776682379
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 42,
+          "budget": 600,
+          "graph": {
+            "epoch": 20,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.06579532238663349
+          },
+          "mlp": {
+            "epoch": 20,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.06251089223079623
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 0,
+          "budget": 700,
+          "graph": {
+            "epoch": 21,
+            "updates": 672,
+            "unused": 28,
+            "validation": 0.06425011794802588
+          },
+          "mlp": {
+            "epoch": 21,
+            "updates": 672,
+            "unused": 28,
+            "validation": 0.06255192159638606
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 23,
+            "updates": 690,
+            "unused": 10,
+            "validation": 0.06746962061759
+          },
+          "mlp": {
+            "epoch": 23,
+            "updates": 690,
+            "unused": 10,
+            "validation": 0.06605218970059437
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 21,
+            "updates": 672,
+            "unused": 28,
+            "validation": 0.06557524002194855
+          },
+          "mlp": {
+            "epoch": 21,
+            "updates": 672,
+            "unused": 28,
+            "validation": 0.06463362885241886
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 22,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.0645908507243614
+          },
+          "mlp": {
+            "epoch": 22,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.0605138578850886
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 18,
+            "updates": 666,
+            "unused": 34,
+            "validation": 0.06652073614459712
+          },
+          "mlp": {
+            "epoch": 18,
+            "updates": 666,
+            "unused": 34,
+            "validation": 0.06331810256798806
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 21,
+            "updates": 777,
+            "unused": 23,
+            "validation": 0.06412742576029212
+          },
+          "mlp": {
+            "epoch": 21,
+            "updates": 777,
+            "unused": 23,
+            "validation": 0.06206726306671558
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 22,
+            "updates": 770,
+            "unused": 30,
+            "validation": 0.06471597123087695
+          },
+          "mlp": {
+            "epoch": 22,
+            "updates": 770,
+            "unused": 30,
+            "validation": 0.05999757860451918
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 1,
+          "budget": 800,
+          "graph": {
+            "epoch": 22,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.06769217699783024
+          },
+          "mlp": {
+            "epoch": 22,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.06277397715555164
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 21,
+            "updates": 693,
+            "unused": 7,
+            "validation": 0.06689096394842567
+          },
+          "mlp": {
+            "epoch": 21,
+            "updates": 693,
+            "unused": 7,
+            "validation": 0.06154037578385967
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 0,
+          "budget": 500,
+          "graph": {
+            "epoch": 19,
+            "updates": 494,
+            "unused": 6,
+            "validation": 0.06725984455998879
+          },
+          "mlp": {
+            "epoch": 19,
+            "updates": 494,
+            "unused": 6,
+            "validation": 0.06535209612711668
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 20,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.06650291525524502
+          },
+          "mlp": {
+            "epoch": 20,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.06237178109268792
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 26,
+            "updates": 780,
+            "unused": 20,
+            "validation": 0.06149217156125371
+          },
+          "mlp": {
+            "epoch": 26,
+            "updates": 780,
+            "unused": 20,
+            "validation": 0.05467032341016371
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 23,
+            "updates": 598,
+            "unused": 2,
+            "validation": 0.07855672729193018
+          },
+          "mlp": {
+            "epoch": 23,
+            "updates": 598,
+            "unused": 2,
+            "validation": 0.07423691692935282
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 1,
+          "budget": 500,
+          "graph": {
+            "epoch": 19,
+            "updates": 494,
+            "unused": 6,
+            "validation": 0.08075770799333955
+          },
+          "mlp": {
+            "epoch": 19,
+            "updates": 494,
+            "unused": 6,
+            "validation": 0.078048151607623
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 24,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.07522051794249215
+          },
+          "mlp": {
+            "epoch": 24,
+            "updates": 696,
+            "unused": 4,
+            "validation": 0.07350953070294278
+          }
+        }
+      ]
+    },
+    "50": {
+      "leave_one_map_out": {
+        "G4__de_ancient": 0.0030521584884843694,
+        "G4__de_anubis": 0.0027610338327473316,
+        "G4__de_dust2": 0.0021931002021574678,
+        "G4__de_inferno": 0.002804535914863928,
+        "G4__de_mirage": 0.0020359281339144475,
+        "G4__de_nuke": 0.003022200360035555
+      },
+      "steps_per_100_epochs": 6127.777777777777,
+      "mean_matched_steps": 642.6111111111111,
+      "max_unused_fraction": 0.088,
+      "matched_validation": {
+        "graph": 0.06703059787591975,
+        "mlp": 0.06379778237533137
+      },
+      "observations": [
+        {
+          "fold": "G4__de_ancient",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 10,
+            "updates": 550,
+            "unused": 50,
+            "validation": 0.0642700991243942
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 550,
+            "unused": 50,
+            "validation": 0.06056782110356872
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 10,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.06211619403756759
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.06144624671829829
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 42,
+          "budget": 600,
+          "graph": {
+            "epoch": 10,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.06487584480011155
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.06133950725374495
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 0,
+          "budget": 700,
+          "graph": {
+            "epoch": 11,
+            "updates": 671,
+            "unused": 29,
+            "validation": 0.06613376007529326
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 671,
+            "unused": 29,
+            "validation": 0.06261068312235704
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 11,
+            "updates": 649,
+            "unused": 51,
+            "validation": 0.06908839391042723
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 649,
+            "unused": 51,
+            "validation": 0.06429339865237259
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 11,
+            "updates": 671,
+            "unused": 29,
+            "validation": 0.06658789110951462
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 671,
+            "unused": 29,
+            "validation": 0.06384885823190516
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 11,
+            "updates": 781,
+            "unused": 19,
+            "validation": 0.062281981270799515
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 781,
+            "unused": 19,
+            "validation": 0.05917279845718733
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 9,
+            "updates": 657,
+            "unused": 43,
+            "validation": 0.06762058393203049
+          },
+          "mlp": {
+            "epoch": 9,
+            "updates": 657,
+            "unused": 43,
+            "validation": 0.06227106320340359
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 10,
+            "updates": 730,
+            "unused": 70,
+            "validation": 0.06302717815759673
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 730,
+            "unused": 70,
+            "validation": 0.06211692622491212
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 11,
+            "updates": 759,
+            "unused": 41,
+            "validation": 0.06305595721586328
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 759,
+            "unused": 41,
+            "validation": 0.059467413732454524
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 1,
+          "budget": 800,
+          "graph": {
+            "epoch": 11,
+            "updates": 748,
+            "unused": 52,
+            "validation": 0.06263073238020561
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 748,
+            "unused": 52,
+            "validation": 0.059703043077958505
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 10,
+            "updates": 670,
+            "unused": 30,
+            "validation": 0.06458631343551537
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 670,
+            "unused": 30,
+            "validation": 0.06338881459454604
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 0,
+          "budget": 500,
+          "graph": {
+            "epoch": 8,
+            "updates": 456,
+            "unused": 44,
+            "validation": 0.06877628604400533
+          },
+          "mlp": {
+            "epoch": 8,
+            "updates": 456,
+            "unused": 44,
+            "validation": 0.06941631301639406
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 10,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.06706883378390101
+          },
+          "mlp": {
+            "epoch": 10,
+            "updates": 580,
+            "unused": 20,
+            "validation": 0.061621988833338075
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 13,
+            "updates": 767,
+            "unused": 33,
+            "validation": 0.058752904120856625
+          },
+          "mlp": {
+            "epoch": 13,
+            "updates": 767,
+            "unused": 33,
+            "validation": 0.053582642386374495
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 11,
+            "updates": 572,
+            "unused": 28,
+            "validation": 0.07745239598136876
+          },
+          "mlp": {
+            "epoch": 11,
+            "updates": 572,
+            "unused": 28,
+            "validation": 0.07403003795969301
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 1,
+          "budget": 500,
+          "graph": {
+            "epoch": 9,
+            "updates": 477,
+            "unused": 23,
+            "validation": 0.08405105368813444
+          },
+          "mlp": {
+            "epoch": 9,
+            "updates": 477,
+            "unused": 23,
+            "validation": 0.0800291532355607
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 13,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.07417435869896993
+          },
+          "mlp": {
+            "epoch": 13,
+            "updates": 689,
+            "unused": 11,
+            "validation": 0.06945337295189563
+          }
+        }
+      ]
+    },
+    "100": {
+      "leave_one_map_out": {
+        "G4__de_ancient": 0.0029208932352216064,
+        "G4__de_anubis": 0.002646964048815943,
+        "G4__de_dust2": 0.0015402904409848848,
+        "G4__de_inferno": 0.0031763637923981386,
+        "G4__de_mirage": 0.0028702401712106373,
+        "G4__de_nuke": 0.002870645233536142
+      },
+      "steps_per_100_epochs": 12083.333333333334,
+      "mean_matched_steps": 617.1666666666666,
+      "max_unused_fraction": 0.17714285714285713,
+      "matched_validation": {
+        "graph": 0.06739551050742779,
+        "mlp": 0.06501415776765482
+      },
+      "observations": [
+        {
+          "fold": "G4__de_ancient",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.064036905168707
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.05918676189036902
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.06262313887287693
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.061210845733840585
+          }
+        },
+        {
+          "fold": "G4__de_ancient",
+          "seed": 42,
+          "budget": 600,
+          "graph": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.06267197109262765
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 555,
+            "unused": 45,
+            "validation": 0.06367200236718702
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 0,
+          "budget": 700,
+          "graph": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.0681708604735695
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.06348940552827206
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.06699994405099202
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.0656981931176074
+          }
+        },
+        {
+          "fold": "G4__de_anubis",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.06935736307496815
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 595,
+            "unused": 105,
+            "validation": 0.06602034969024993
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 5,
+            "updates": 720,
+            "unused": 80,
+            "validation": 0.0637503579479835
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 720,
+            "unused": 80,
+            "validation": 0.06061151908071513
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 1,
+          "budget": 700,
+          "graph": {
+            "epoch": 4,
+            "updates": 576,
+            "unused": 124,
+            "validation": 0.06706654490819788
+          },
+          "mlp": {
+            "epoch": 4,
+            "updates": 576,
+            "unused": 124,
+            "validation": 0.06613186294514553
+          }
+        },
+        {
+          "fold": "G4__de_dust2",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 5,
+            "updates": 720,
+            "unused": 80,
+            "validation": 0.06512593765524184
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 720,
+            "unused": 80,
+            "validation": 0.06287529329681021
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 0,
+          "budget": 800,
+          "graph": {
+            "epoch": 6,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.06146550965363976
+          },
+          "mlp": {
+            "epoch": 6,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.058258132444998244
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 1,
+          "budget": 800,
+          "graph": {
+            "epoch": 6,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.061049398340288975
+          },
+          "mlp": {
+            "epoch": 6,
+            "updates": 792,
+            "unused": 8,
+            "validation": 0.05840881491095155
+          }
+        },
+        {
+          "fold": "G4__de_inferno",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 5,
+            "updates": 660,
+            "unused": 40,
+            "validation": 0.06390283108012984
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 660,
+            "unused": 40,
+            "validation": 0.06184666438722298
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 0,
+          "budget": 500,
+          "graph": {
+            "epoch": 4,
+            "updates": 456,
+            "unused": 44,
+            "validation": 0.06868388770462704
+          },
+          "mlp": {
+            "epoch": 4,
+            "updates": 456,
+            "unused": 44,
+            "validation": 0.06594008243374637
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 1,
+          "budget": 600,
+          "graph": {
+            "epoch": 5,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.0665120847440391
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 570,
+            "unused": 30,
+            "validation": 0.06118530275770361
+          }
+        },
+        {
+          "fold": "G4__de_mirage",
+          "seed": 42,
+          "budget": 800,
+          "graph": {
+            "epoch": 7,
+            "updates": 798,
+            "unused": 2,
+            "validation": 0.05596448193872502
+          },
+          "mlp": {
+            "epoch": 7,
+            "updates": 798,
+            "unused": 2,
+            "validation": 0.0552567805529482
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 0,
+          "budget": 600,
+          "graph": {
+            "epoch": 5,
+            "updates": 525,
+            "unused": 75,
+            "validation": 0.07927605519029118
+          },
+          "mlp": {
+            "epoch": 5,
+            "updates": 525,
+            "unused": 75,
+            "validation": 0.07611318283559211
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 1,
+          "budget": 500,
+          "graph": {
+            "epoch": 4,
+            "updates": 420,
+            "unused": 80,
+            "validation": 0.09039013186542245
+          },
+          "mlp": {
+            "epoch": 4,
+            "updates": 420,
+            "unused": 80,
+            "validation": 0.09086726317097434
+          }
+        },
+        {
+          "fold": "G4__de_nuke",
+          "seed": 42,
+          "budget": 700,
+          "graph": {
+            "epoch": 6,
+            "updates": 630,
+            "unused": 70,
+            "validation": 0.07607178537137221
+          },
+          "mlp": {
+            "epoch": 6,
+            "updates": 630,
+            "unused": 70,
+            "validation": 0.07348238267345247
+          }
+        }
+      ]
+    }
+  },
+  "report_sha256": "385009f9a46c963498db084aff774ca2fbe9f139601afb4feac9902dcfb9f03d"
+}
