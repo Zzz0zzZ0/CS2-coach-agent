@@ -3,6 +3,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 from scripts.run_ct_v2_scale import ScaleModel, components, weights, subset, CFG
+from scripts.summarize_ct_v2_scale import METRICS, aggregate, check_fit
 
 
 def test_nested_whole_series():
@@ -16,6 +17,34 @@ def test_nested_whole_series():
         previous = set(selected)
     assert len(previous) == len(ids)
     np.testing.assert_allclose(weights(["a", "a", "b"]), [.25, .25, .5])
+
+
+def test_series_aggregation_earliest_tie_and_index_order():
+    ids = np.array(["tr", "a", "a", "b"])
+    fold = dict(test=[1, 2, 3])
+    history = [[i, .1, .2] for i in range(1, CFG["epochs"] + 1)]
+    row = dict(history=history, epoch=1, validation=.2, train_windows=1, train_series=1, test=.5)
+    values = np.array([[0, 0, 0], [0, 0, 0], [1, 1, 1]], np.float32)
+    arrays = dict(train=[0], indices=[1, 2, 3], parts=values)
+    result = check_fit(row, fold, [0], ids, arrays)
+    assert result["test"] == .5 and result["distance"] == pytest.approx(1 / 6)
+    with pytest.raises(ValueError, match="selection"):
+        check_fit(dict(row, epoch=2), fold, [0], ids, arrays)
+    with pytest.raises(AssertionError):
+        check_fit(row, fold, [0], ids, dict(arrays, indices=[2, 1, 3]))
+    with pytest.raises(AssertionError):
+        check_fit(row, fold, [0], ids, dict(arrays, parts=values * 2))
+
+
+def test_equal_map_weight_and_complete_pair_grid():
+    rows = [dict(fold=f, seed=s, windows=n, series=1, graph=dict.fromkeys(METRICS, loss),
+                 mlp=dict.fromkeys(METRICS, .5))
+            for f, n, loss in [("a", 50, .25), ("b", 250, .75)] for s in CFG["seeds"]]
+    summary = aggregate(rows, ["a", "b"])
+    assert summary["metrics"]["test"]["gap"] == 0 and summary["graph_lower_maps"] == 1
+    for bad in (rows[:-1], rows[:-1] + rows[:1]):
+        with pytest.raises(ValueError, match="unbalanced"):
+            aggregate(bad, ["a", "b"])
 
 
 @pytest.mark.parametrize("family", ["graph", "mlp"])
