@@ -1,0 +1,78 @@
+{
+  "coverage": [
+    166,
+    226,
+    245
+  ],
+  "separation": {
+    "shares": {
+      "state": 0.026618542067965833,
+      "equipment": 0.6655289046575036,
+      "score": 0.06336074049179631,
+      "utility": 0.2444918127827342
+    },
+    "equipment_largest": 18
+  },
+  "turnover": {
+    "base": [
+      0,
+      4920
+    ],
+    "ct_equipment": [
+      2408,
+      4920
+    ],
+    "public_score": [
+      3892,
+      4920
+    ],
+    "ct_utility": [
+      4112,
+      4900
+    ],
+    "own_context_025": [
+      3084,
+      4900
+    ],
+    "own_context_050": [
+      4007,
+      4900
+    ],
+    "own_context_075": [
+      4509,
+      4900
+    ]
+  },
+  "patterns": {
+    "acceptance": {
+      "both": 639,
+      "graph_only": 35,
+      "context_only": 33,
+      "neither": 31
+    },
+    "seed_ari": 0.9627260562700056,
+    "context_ari": 1.0
+  },
+  "pools": {
+    "counts": {
+      "protocol_complete_numeric/tactical": [
+        3,
+        17
+      ],
+      "protocol_complete_numeric/structural": [
+        3,
+        17
+      ],
+      "all_numeric/tactical": [
+        5,
+        30
+      ],
+      "all_numeric/structural": [
+        5,
+        29
+      ]
+    },
+    "cells": 228,
+    "rows": 912
+  }
+}

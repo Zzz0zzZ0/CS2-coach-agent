@@ -1,0 +1,59 @@
+{
+  "status": "working_draft_author_review_pending",
+  "date": "2026-12-12",
+  "compiler": "Tectonic 0.17.0 --only-cached --keep-logs",
+  "compiler_sha256": "99ffcfdbf1ebf8bdda9e791942e3d06aedb12463fddc33f07de6f5211c8bf08d",
+  "sources": {
+    "docs/paper/manuscript/figures/de_ancient.pdf": "4896c21cf9113503be717b7d123d7d4a57afb1794976bb1a26714ff3c6b7b027",
+    "docs/paper/manuscript/figures/independent_confirmation.pdf": "499ad3847d23fece357adf2979546a8185f0014f951c78ce040beedd1ac7e93a",
+    "docs/paper/manuscript/figures/reconstruction.pdf": "a51cc47a0057823782dc9c7be783a2a61270bae3be1b9a399831b724bcc8be22",
+    "docs/paper/manuscript/main.tex": "3eb8a2c92b4af36e71f14c91721f57b0cfd9140dce5587bcd6e3115205a5bb74",
+    "docs/paper/manuscript/preamble.tex": "a037af445dce5270fa6b4ba548ae8394a56d95291444bc0c298919e253d98928",
+    "docs/paper/manuscript/references.bib": "b4c324e978fdfc894d136afeea900b053ec08978465659ac0eacc4b98f3d7982",
+    "docs/paper/manuscript/supplement.tex": "83499a9b99fd10a670bd24bad984904c0b6c81b7ed9e03af795476545fe7fda9"
+  },
+  "claims": 113,
+  "references": 14,
+  "evidence_entries": 64,
+  "documents": {
+    "main": {
+      "path": "output/tagnet/audit_dec12/draft3/main.pdf",
+      "sha256": "def83bce5a33e92bc256543246c2b9999579d7366fac00ea5ce49f60013c7722",
+      "pages": 9,
+      "underfull": 4,
+      "overfull": 0,
+      "all_fonts_embedded": true,
+      "contact_sheet_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "detail_checks": [
+        2,
+        6,
+        8
+      ]
+    },
+    "supplement": {
+      "path": "output/tagnet/audit_dec12/draft3/supplement.pdf",
+      "sha256": "c98eb043c649f60a2549ebcd4efca02fc21a7e28f9f776bfd69b8c5dddbb4ce1",
+      "pages": 4,
+      "underfull": 1,
+      "overfull": 0,
+      "all_fonts_embedded": true,
+      "contact_sheet_pages": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "detail_checks": []
+    }
+  }
+}

@@ -58,6 +58,26 @@ python scripts/run_ct_reconstruction.py --protocol datasets/selections/ct_recons
 
 ## 工作稿PDF构建
 
+2026-12-12 修订版使用本机既有便携缓存。默认缓存发生跨盘索引重命名错误，改用同盘缓存后离线编译成功。在仓库根目录运行，复验时将 draft3 改为未用目录名。
+
+```powershell
+$env:TECTONIC_CACHE_DIR = (Resolve-Path output/tagnet/ct_paper_tools/cache).Path
+$exe = (Resolve-Path output/tagnet/ct_paper_tools/tectonic.exe).Path
+$out = (New-Item -ItemType Directory output/tagnet/audit_dec12/draft3 -ErrorAction Stop).FullName
+Push-Location docs/paper/manuscript
+try {
+    foreach ($name in 'main','supplement') {
+        & $exe --only-cached --keep-logs --outdir $out "$name.tex"
+        if ($LASTEXITCODE) { throw "$name failed" }
+        pdftoppm -scale-to 330 -png "$out/$name.pdf" "$out/$name"
+    }
+} finally { Pop-Location }
+```
+
+[12 月构建收据](../../datasets/evaluation/ct_manuscript_build_20261212.json)记录本机源文件、图与 PDF 的字节哈希。换行转换或编译时间可能影响哈希。主稿 main.pdf 共 9 页，补充 supplement.pdf 共 4 页。逐页查看缩略图，放大主稿第 2、6、8 页修订内容。PyMuPDF 核对全部字体嵌入，日志无 Overfull、未定义引用或缺字。主稿 4 条、补充 1 条 Underfull 提示。PDF 与缓存仅保存在本机。
+
+### 10 月构建存档
+
 本轮使用本地便携Tectonic0.17.0编译原IEEEtran源，未上传文稿到在线编译服务。在`docs/paper/manuscript`目录分别编译`main.tex`和`supplement.tex`，两者均读取同目录的`preamble.tex`、文献库和图表。建议两个输出目录分别保存辅助文件：
 
 ```powershell

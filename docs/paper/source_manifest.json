@@ -235,7 +235,7 @@
         "pmid": "",
         "url": "https://onlinelibrary.wiley.com/doi/10.1111/cgf.15173"
       },
-      "locator": "Publisher volume 43 issue 8 e15173; arXiv 2408.13934v1 sections 3-4, single-map Retakes formulation and per-map training design; accessed 2026-10-25",
+      "locator": "Publisher volume 43 issue 8 e15173; arXiv 2408.13934v1 sections 3-4, single-map Retakes formulation and per-map training design; accessed 2026-10-25; PDF pp. 3, 5-6 checked 2026-12-12 for task and training data.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -791,7 +791,7 @@
         "pmid": "",
         "url": "https://arxiv.org/abs/1007.1075"
       },
-      "locator": "Author text: idealized/actual K-means stability and outlook; publisher-deposited metadata via Crossref.",
+      "locator": "Author text: idealized/actual K-means stability and outlook; publisher-deposited metadata via Crossref. arXiv:1007.1075, PDF pp. 15-16, 25-26, 32-33 checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -1408,6 +1408,54 @@
         "url": "https://github.com/Zzz0zzZ0/CS2-coach-agent/blob/main/datasets/evaluation/ct_utility_v3_replay_parity.json"
       },
       "locator": "datasets/evaluation/ct_utility_v3_replay_parity.json; sha256=ba3d973f5d472474a9ce078ba788c553819392557d88e6ad3fe070b2d541d931",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
+    },
+    {
+      "evidence_id": "E154",
+      "title": "Post hoc recount of source separation, new-series acceptance and retrieval diagnostics",
+      "source_type": "report",
+      "authors": [],
+      "year": 2026,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/Zzz0zzZ0/CS2-coach-agent/blob/main/datasets/evaluation/ct_secondary_audit_20261212.json"
+      },
+      "locator": "datasets/evaluation/ct_secondary_audit_20261212.json; sha256=bf58d5687bf568c24f134c58fccb20d263a162d02038edacae06e93c24a387c7; python -m scripts.audit_ct_secondary at 7324885",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
+    },
+    {
+      "evidence_id": "E212",
+      "title": "ggViz: Accelerating Large-Scale Esports Game Analysis",
+      "source_type": "preprint",
+      "authors": [
+        "Peter Xenopoulos",
+        "João Rulff",
+        "Claudio Silva"
+      ],
+      "year": 2022,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://arxiv.org/abs/2107.06495v4"
+      },
+      "locator": "arXiv:2107.06495v4, PDF pp. 11-12 (sketch query), 14-16 (expert evaluation), 18 (limitations); accessed 2026-12-12",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
