@@ -30,6 +30,14 @@ export function getTask(taskId, signal) {
   return request(`/api/tasks/${encodeURIComponent(taskId)}`, { signal });
 }
 
+export async function getOpenings(taskId, team, signal) {
+  const query = team ? "?" + new URLSearchParams({ team }) : "";
+  const response = await fetch(`/api/tasks/${encodeURIComponent(taskId)}/ct-openings${query}`, { signal });
+  if (response.status === 404 && !team) return null;
+  if (!response.ok) throw new Error("Opening records unavailable");
+  return response.json();
+}
+
 export function askAnalysis(taskId, kind, value, { detail = kind === 'round' ? 'full' : 'compact', expectedPayloadSha256, signal } = {}) {
   const params = new URLSearchParams({ kind, detail });
   if (kind === 'round') params.set('round_number', value);

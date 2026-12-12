@@ -22,6 +22,7 @@ import {
   uploadDemo,
 } from "./api";
 import "./styles.css";
+import OpeningReview from "./OpeningReview";
 import ModeReview, { reportSources } from "./ModeReview";
 
 const FLOW = ["Parse", "Initialize", "Supervisor", "Tools", "Router", "Retrieve", "Critique", "Analyst", "Coach", "Verifier"];
@@ -384,6 +385,8 @@ function App() {
 
         <section className="metrics-grid"><Metric label="TOTAL ROUNDS" value={metrics.rounds_total} suffix=" rounds" /><Metric label="KILLS" value={metrics.kills_total} /><Metric label="FIRST KILLS" value={metrics.first_kills_total} accent /><Metric label="COACH TOKENS" value={analysis?.model_usage?.total_tokens ?? "—"} text={analysis?.model_usage?.total_tokens == null} /><Metric label="VERIFIER" value={analysis ? analysis.verification_report?.status || "review" : "—"} text /></section>
 
+        {task?.ct_openings_enabled && ["de_mirage", "de_inferno"].includes(analysis?.map_name) &&
+          <OpeningReview key={task.task_id} taskId={task.task_id} rounds={metrics.round_summaries} />}
         {analysis?.review && <ModeReview key={task.task_id} analysis={analysis} evidenceItems={evidenceItems} />}
 
         <section className="report-card card"><div className="section-heading"><div><p className="eyebrow">03 / COACHING REPORT</p><h2>Analyst × Coach</h2></div><span className="chip">EVIDENCE-BOUND</span></div><div className="report-columns"><ReportBlock title="ANALYST / 发生了什么" text={analysis?.analyst_report} empty="提交 Demo 后，这里显示确定性指标与数据报告。" /><ReportBlock title="COACH / 应该怎么做" text={analysis?.coach_advice} empty="Coach 会基于当前 [C#] 与历史 [E#] 证据生成训练建议。" /></div></section>

@@ -1,4 +1,4 @@
-.mode-review { grid-column: 1 / -1; min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.mode-review { scroll-margin-top: 85px; grid-column: 1 / -1; min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
 .mode-review h3 { margin: 0 0 6px; font-size: 16px; color: #e7f0ff; }
 .mode-review .section-heading { flex-wrap: wrap; margin-bottom: 8px; }
 .review-grid, .review-stats { display: grid; align-items: start; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -19,3 +19,7 @@
 .review-source > div { margin-top: 10px; }
 @media (max-width: 900px) { .review-grid, .review-stats { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 560px) { .mode-review { padding: 16px; } .review-tabs select { width: 100%; } }
+
+.review-stats button.review-stat { color: #e7f0ff; font: inherit; text-align: left; cursor: pointer; }
+.review-stats button.review-stat[aria-pressed=true] { border-color: #76e4c3; background: #103939; }
+.review-stats + .review-action { margin-top: 16px; }
