@@ -1,0 +1,47 @@
+{
+  "scope": "development_matrix",
+  "created": "2026-12-13",
+  "folds": [
+    "G4__de_ancient",
+    "G4__de_anubis",
+    "G4__de_dust2",
+    "G4__de_inferno",
+    "G4__de_mirage",
+    "G4__de_nuke"
+  ],
+  "conditions": [
+    "graph_gru_count",
+    "mlp_gru_count"
+  ],
+  "input_sha256": {
+    "scripts/run_ct_reconstruction.py": "26a781d0454515fff935583caee647a5366cfc9f0c074e603a52fcf9360f4c86",
+    "test_ct_reconstruction.py": "0a7ef0e7fe0474230cd735d47f98716521cd2339a860129d3390818ab3d3934c",
+    "output/tagnet/ct_deployment_inputs_p1_v03/report.json": "91a404b48b98c6664612863430cf307dd2703641f1ce36ba98373c355a2f50c0",
+    "output/tagnet/ct_deployment_inputs_p1_v03/features.npz": "f7bc4b100a654250f13b646b3dc5ed136f0295faad1b2283f33ed485adecf799",
+    "output/tagnet/ct_deployment_inputs_p1_v03/sample_index.json": "83f34a6c24a6cff875fd458f355129cf41b89aae8769672aa9bd46558778dd4d",
+    "output/tagnet/ct_grouped_confirmation_v7/folds.json": "5997bf6bdabc1df506fc2cd4e1527be35eac332463002bcc6f34f4ac15053585",
+    "output/tagnet/ct_grouped_confirmation_v7/sample_index.json": "83f34a6c24a6cff875fd458f355129cf41b89aae8769672aa9bd46558778dd4d",
+    "scripts/run_ct_v2_counts.py": "3bb10c5d71b14af1b608114a89a8e639e470a5d578cdc0e98216ecf8f5429780",
+    "datasets/selections/ct_reconstruction_matrix.json": "69f58d0bbdcb441dd4b4af339bc3f45eaae0d94b6539f0ac92e1c6ccb78125b6",
+    "datasets/evaluation/ct_reconstruction_development_report.json": "18c93c2a65a48f146bd2afa80ba2f752983f3f7c19473fd72d6a7547cc11c541",
+    "output/tagnet/ct_reconstruction_matrix/report.json": "7ffe29b1e020b1681921bdeca2122c838ffc7808451647880386226ec04f648e"
+  },
+  "training": {
+    "seeds": [
+      0,
+      1,
+      42
+    ],
+    "epochs_max": 100,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip": 5
+  },
+  "max_seconds": 2400,
+  "stage": "V2-P1 A1, development only, zero-initialized missing fraction direction before GRU, no other changes",
+  "baseline": "Reuse all V1 G4 mlp_gru and graph_gru matched fold and seed. Require same initial validation loss within 1e-6 and parameter delta 64.",
+  "selection": "Earliest minimum equal-series source validation loss for each fit. Retain all 36; never select by test results.",
+  "metrics": "Paired A1 minus A0 losses: average per series over windows and seeds, then within map, then equal maps. Report survival BCE/7, other six combined and total. Show both families, fold directions and source validation separately. No independent inference or new ratings.",
+  "budget": "Ancient seed 0, 10 epochs each: 7.05s total, 158 MiB peak reserved, 1566 MiB process RAM, no test evaluation. Project 15-22 minutes and <1 GiB output. Guard 2400s and V1 memory limits."
+}

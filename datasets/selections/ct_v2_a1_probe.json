@@ -1,0 +1,8 @@
+{
+  "scope": "Secondary developmental diagnosis, added during A1 training, no checkpoint or hyperparameter selection",
+  "input": "Final 64-D embeddings, frozen per G4 fit",
+  "target": "Number of observed live players at each of the five times. Whole-window decoding, not future prediction.",
+  "fit": "Center and scale each embedding channel by source training population SD, treating SD <1e-12 as constant. Fit centered ridge regression with intercept, SSE + 1 * squared Frobenius norm; no target map fitting.",
+  "metric": "Mean absolute error of continuous counts, no rounding or clipping, averaged over times per window. Compare source per-time mean, and direct mask readout (zero by construction). Report within series, seeds and map-balanced means. Alive-only and any-death strata are descriptive, never for selection.",
+  "alpha": 1
+}

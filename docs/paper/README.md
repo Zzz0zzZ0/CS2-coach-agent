@@ -1,5 +1,7 @@
 # CT 论文工作区
 
+研究 V2 的[逐窗复核](V2_P0_20261213.md)单独记录，原确认集仅供诊断。后续执行顺序见[研究总计划](../CT_PUBLICATION_ROADMAP.md)。
+
 当前英文主文是 [manuscript/main.tex](manuscript/main.tex)，独立补充材料是 [manuscript/supplement.tex](manuscript/supplement.tex)，共用字体配置为 [manuscript/preamble.tex](manuscript/preamble.tex)，文献库是 [references.bib](manuscript/references.bib)。研究顺序以[唯一研究总计划](../CT_PUBLICATION_ROADMAP.md)为准。主文按完整研究论文建立，不改为预测短稿。
 
 使用方式：在主文里逐节填写，实验完成后替换对应 `Pending [ID]`，同时更新下表中的证据链接和状态。没有结果的格子不填0、不写成功结论；阶段完成必须有实际制品。摘要与最终贡献在主结果齐备后定稿。

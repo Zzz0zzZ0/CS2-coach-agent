@@ -1,0 +1,43 @@
+{
+  "stage": "V2-P0",
+  "date": "2026-12-13",
+  "role": "Post hoc diagnosis only. No V2 model selection or confirmation.",
+  "conditions": [
+    "graph_gru",
+    "mlp_gru"
+  ],
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "seconds": [
+    10,
+    12,
+    15,
+    18,
+    20
+  ],
+  "unit": "series",
+  "contrast": "graph minus MLP, paired on window and seed, series weighted equally",
+  "components": [
+    "survival",
+    "region",
+    "resources",
+    "height",
+    "ground",
+    "motion",
+    "pairs"
+  ],
+  "strata": [
+    "all_alive",
+    "any_dead"
+  ],
+  "threshold_logit": 0,
+  "checks": {
+    "replay": "exact equality of loss, seven components and embeddings",
+    "component_sum": "8 float32 eps times absolute mean for seven nonnegative terms and division",
+    "statistics_atol": 1e-10
+  },
+  "diagnostics": "Compare joint matching with minimum survival BCE over the same 120 consistent whole-window permutations. Hold logits fixed. Summaries include false death and missed death counts and absolute count errors. No training or threshold tuning."
+}
