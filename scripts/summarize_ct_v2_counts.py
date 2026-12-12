@@ -11,7 +11,7 @@ from scripts.audit_ct_frozen import MATRIX, PROTOCOL
 from scripts.audit_ct_v2_p0 import (GROUPS, MODELS, ROOT, SEEDS, check, digest, read, verify_components,
                                     write)
 
-VARIANTS = {"a1": ("_count", 64), "a2": ("_team", 4160)}
+VARIANTS = {"a1": ("_count", 64), "a2": ("_team", 4160), "a3": ("_attention", 64)}
 PROBE = Path("datasets/selections/ct_v2_a1_probe.json")
 MATRIX_PLAN = Path("datasets/selections/ct_reconstruction_matrix.json")
 DEV = Path("output/tagnet/ct_deployment_inputs_p1_v03")
@@ -134,7 +134,8 @@ def summarize(directory, variant):
     from scripts.run_ct_reconstruction import ReconstructionModel, load_inputs, validate_fold
     from scripts.run_ct_v2_counts import CountModel
     from scripts.run_ct_v2_team import TeamModel
-    candidate = {"a1": CountModel, "a2": TeamModel}[variant]
+    from scripts.run_ct_v2_attention import AttentionModel
+    candidate = {"a1": CountModel, "a2": TeamModel, "a3": AttentionModel}[variant]
     suffix, additional = VARIANTS[variant]
     plan = Path(f"datasets/selections/ct_v2_{variant}.json")
     torch.set_num_threads(1)

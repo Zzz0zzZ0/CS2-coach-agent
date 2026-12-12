@@ -26,7 +26,7 @@ def test_equal_maps_and_missing_probe_stratum():
     assert strata["any_dead"]["metrics"] is None and strata["all_alive"]["windows"] == 3
 
 
-@pytest.mark.parametrize("variant", ["a1"])
+@pytest.mark.parametrize("variant", ["a1", "a2"])
 def test_development_receipt(variant):
     from scripts.summarize_ct_v2_counts import paired_summary, probe_strata, digest
     d = read(f"datasets/evaluation/ct_v2_{variant}.json")
@@ -49,6 +49,24 @@ def test_development_receipt(variant):
             for name in ("a0", variant):
                 a = r[name]
                 assert abs(a["survival"] + a["other_six"] - a["total"]) < 1e-7
+
+
+def test_selection_ignores_target_and_checks_pairing():
+    from scripts.select_ct_v2_aggregation import choose
+    folds = list("abcdef")
+    pairs = {v: [{"fold": f, "family": m, "seed": s, "a0_val": 1., v + "_val": loss,
+                  "test_loss": 0.} for f in folds for m in MODELS for s in SEEDS]
+             for v, loss in (("a1", 1.), ("a2", .9), ("a3", .9))}
+    result = choose(pairs, folds)
+    assert all(r["best"] == ["a3"] for r in result.values())
+    pairs["a3"][0]["test_loss"] = 1000.
+    assert choose(pairs, folds) == result
+    pairs["a1"][1]["a0_val"] = 2.
+    with pytest.raises(ValueError, match="inconsistent A0"):
+        choose(pairs, folds)
+    pairs["a1"].pop()
+    with pytest.raises(ValueError, match="incomplete"):
+        choose(pairs, folds)
 
 
 def test_grid_rejects_missing_and_duplicate_seed():
@@ -90,18 +108,19 @@ def test_absent_stratum_and_mass_balance():
 
 
 @pytest.mark.parametrize("family", ["mlp_gru", "graph_gru"])
-@pytest.mark.parametrize("variant", ["count", "team"])
+@pytest.mark.parametrize("variant", ["count", "team", "attention"])
 def test_aggregation_contract(family, variant):
     torch = pytest.importorskip("torch")
     from scripts.run_ct_v2_counts import CountModel, v1
     from scripts.run_ct_v2_team import TeamModel
+    from scripts.run_ct_v2_attention import AttentionModel
 
     torch.manual_seed(42)
     base = v1.ReconstructionModel(family)
     torch.manual_seed(42)
-    model = (CountModel if variant == "count" else TeamModel)(family + "_" + variant)
+    model = {"count": CountModel, "team": TeamModel, "attention": AttentionModel}[variant](family + "_" + variant)
     delta = sum(p.numel() for p in model.parameters()) - sum(p.numel() for p in base.parameters())
-    assert delta == (64 if variant == "count" else 4160)
+    assert delta == (4160 if variant == "team" else 64)
     alive = torch.ones(2, 5, 5, dtype=torch.bool)
     alive[0, 2:, 0] = False
     pairs = alive[..., None] & alive[..., None, :] & ~torch.eye(5, dtype=torch.bool)
@@ -112,7 +131,7 @@ def test_aggregation_contract(family, variant):
     current, _ = model.encode(batch)
     torch.testing.assert_close(current, z, atol=0, rtol=0)
     current.square().sum().backward()
-    grad = model.count_direction.grad if variant == "count" else model.team_projection.grad
+    grad = getattr(model, {"count": "count_direction", "team": "team_projection", "attention": "scorer"}[variant]).grad
     assert torch.isfinite(grad).all() and grad.norm() > 0
     if variant == "team":
         with torch.no_grad():
@@ -124,7 +143,17 @@ def test_aggregation_contract(family, variant):
     with torch.no_grad():
         if variant == "count":
             model.count_direction.fill_(0.5)
+        if variant == "attention":
+            model.scorer.copy_(torch.linspace(-.5, .5, 64))
         new, states = model.encode(batch)
+        if variant == "attention":
+            raw = []
+            hook = base.gru.register_forward_hook(lambda m, x, y: raw.append(y[0]))
+            base.encode(batch)
+            hook.remove()
+            tracks = raw[0].reshape(2, -1, 5, 64)
+            weights = (tracks * model.scorer).sum(-1).softmax(1)
+            torch.testing.assert_close(states, (tracks * weights[..., None]).sum(1))
         if variant == "count":
             torch.testing.assert_close(states[:, :2], old[:, :2])
             torch.testing.assert_close(new[1], z[1])
