@@ -1,0 +1,17 @@
+{
+  "scope": "Paired development controls only, separate three-frame and five-frame results. No independent confirmation.",
+  "seeds": [0,1,42],
+  "families": ["graph","mlp","wide"],
+  "three": {"width":383,"batch":128,"percent":[5,10,25,50,100],"wide_percent":[25,100],"time_percent":[25,100],"steps":3100,"validate_every":100,"early":700},
+  "five": {"width":205,"batch":16,"percent":[100],"wide_percent":[100],"time_percent":[100],"epochs":100},
+  "optimizer": {"lr":0.001,"weight_decay":0.0001,"clip":5},
+  "training": "Three uses the previous nested series. Concatenate independent seeded epoch permutations to produce exactly full batches. Five uses original A1 epoch shuffles and retains final short batches. Early and full checkpoints are separate validation minima.",
+  "initialization": "Retain original shared layers. Replace only MLP linear layers on either side of the hidden activation for wide. Same data order within each paired comparison.",
+  "timing": "Single device FP32 with original RNN TF32 setting. Ten disposable training warmup steps per fit. Encoder measured separately on fixed full source batch using CUDA events up to decoder entry, 30 inference repeats. Training seconds from synchronized wall time of batch indexing, forward, matching, backward, clipping and AdamW update. Exclude validation, data staging and file I/O.",
+  "time_checks":10,
+  "time_rule": "Before full run lock one seconds budget per task from fastest source pilot. Inspect first completed update at or beyond each tenth of this budget. Keep training until both step or epoch and time controls are complete. Earliest minimum source validation loss among the ten time checks only for timed control. Report achieved budget overrun, flag above 5 percent. No extrapolation.",
+  "parameter_tolerance":0.05,
+  "time_tolerance":0.05,
+  "aggregation": "Graph minus comparator. Equal series inside each map, equal seeds and maps. No pooling across tasks. Keep every fit and report controls separately.",
+  "pilot": "Ancient full source seed zero for each task and family. Three 100 updates, five 10 epochs. No target map evaluation or checkpoint reuse."
+}
