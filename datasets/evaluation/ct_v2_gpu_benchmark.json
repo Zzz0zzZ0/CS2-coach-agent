@@ -1,0 +1,133 @@
+{
+  "scope": "Synthetic five-frame A1 training steps, no data loading, validation, or checkpoint I/O. Local terminal and manual Colab output transcription.",
+  "cell_sha256": "45d8fbe2fd03a64eda09700223c753560facc1a7dfb083ad9695bc9429a4ce38",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "warmup": 10,
+  "steps_per_trial": 30,
+  "input_sha256_prefix": {
+    "16": "0a0aba4d89",
+    "128": "291f6c9278"
+  },
+  "order": [
+    "graph_16",
+    "mlp_16",
+    "graph_128",
+    "mlp_128"
+  ],
+  "devices": [
+    {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "ccu_per_hour": null,
+      "windows_per_second": [
+        [
+          1454,
+          1460,
+          1553
+        ],
+        [
+          2816,
+          2736,
+          2985
+        ],
+        [
+          12158,
+          11751,
+          11679
+        ],
+        [
+          6603,
+          6661,
+          6662
+        ]
+      ],
+      "peak_allocated_mib": [
+        39,
+        127,
+        186,
+        824
+      ]
+    },
+    {
+      "name": "NVIDIA L4",
+      "ccu_per_hour": 2.73,
+      "windows_per_second": [
+        [
+          1259,
+          1234,
+          1245
+        ],
+        [
+          1948,
+          1963,
+          1952
+        ],
+        [
+          9839,
+          9736,
+          9653
+        ],
+        [
+          7749,
+          7638,
+          7738
+        ]
+      ],
+      "peak_allocated_mib": [
+        39,
+        94,
+        186,
+        562
+      ]
+    },
+    {
+      "name": "NVIDIA A100-SXM4-80GB",
+      "ccu_per_hour": 13.1,
+      "windows_per_second": [
+        [
+          1224,
+          1296,
+          1297
+        ],
+        [
+          2029,
+          1978,
+          2074
+        ],
+        [
+          9901,
+          9894,
+          10000
+        ],
+        [
+          12396,
+          12479,
+          12469
+        ]
+      ],
+      "peak_allocated_mib": [
+        39,
+        94,
+        186,
+        562
+      ]
+    }
+  ],
+  "colab_panel": {
+    "before": 200,
+    "after_refresh": 199.61,
+    "active_sessions_after": 0,
+    "includes_preliminary_l4_run": true
+  },
+  "excluded_pilot": {
+    "reason": "Different CPU-generated input digests across platforms. Repeated with identical SHAKE-derived fixtures.",
+    "local": [
+      "ee3a2ade9a",
+      "d5ddcff04b"
+    ],
+    "L4": [
+      "504f7324c4",
+      "8a37237e34"
+    ]
+  }
+}
