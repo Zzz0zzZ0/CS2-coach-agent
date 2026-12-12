@@ -1,0 +1,120 @@
+{
+  "rule": "Minimum mean source validation loss by family, ties by fewer parameters. Retain unresolved ties. Development only, before P2 controls.",
+  "files": {
+    "a1": "1dc7a4b799c84d2f3ebd5d847657e0cea7f03b2d9849377f151d8d5c9a81ff24",
+    "a2": "24b18d97f058849fe846f288d831021d1b9e7f1967d41e0a006ce4382add158a",
+    "a3": "d4668434c82be5e3ca0b2bc960d7a1889b2de803dadc889e97050daf0b2af333"
+  },
+  "families": {
+    "graph_gru": {
+      "best": [
+        "a1"
+      ],
+      "scores": {
+        "a0": {
+          "validation": 0.11199996330671841,
+          "folds": {
+            "G4__de_ancient": 0.10657320668299992,
+            "G4__de_anubis": 0.1094772219657898,
+            "G4__de_dust2": 0.10577483971913655,
+            "G4__de_inferno": 0.1251812850435575,
+            "G4__de_mirage": 0.12085759143034618,
+            "G4__de_nuke": 0.10413563499848048
+          },
+          "parameters": 161685
+        },
+        "a1": {
+          "validation": 0.11157921329140663,
+          "folds": {
+            "G4__de_ancient": 0.10574110349019368,
+            "G4__de_anubis": 0.10784076402584712,
+            "G4__de_dust2": 0.10593170921007793,
+            "G4__de_inferno": 0.12457033495108287,
+            "G4__de_mirage": 0.12079669286807378,
+            "G4__de_nuke": 0.10459467520316441
+          },
+          "parameters": 161749
+        },
+        "a2": {
+          "validation": 0.11483613277475038,
+          "folds": {
+            "G4__de_ancient": 0.11072865128517151,
+            "G4__de_anubis": 0.11257569243510564,
+            "G4__de_dust2": 0.10744183510541916,
+            "G4__de_inferno": 0.12654600540796915,
+            "G4__de_mirage": 0.12726729611555734,
+            "G4__de_nuke": 0.10445731629927953
+          },
+          "parameters": 165845
+        },
+        "a3": {
+          "validation": 0.11200156890683705,
+          "folds": {
+            "G4__de_ancient": 0.10720676183700562,
+            "G4__de_anubis": 0.10849350442488988,
+            "G4__de_dust2": 0.10739717135826747,
+            "G4__de_inferno": 0.12363817791144054,
+            "G4__de_mirage": 0.12109207113583882,
+            "G4__de_nuke": 0.10418172677357991
+          },
+          "parameters": 161749
+        }
+      }
+    },
+    "mlp_gru": {
+      "best": [
+        "a1"
+      ],
+      "scores": {
+        "a0": {
+          "validation": 0.11337145376536581,
+          "folds": {
+            "G4__de_ancient": 0.107223279774189,
+            "G4__de_anubis": 0.112383338312308,
+            "G4__de_dust2": 0.10785755266745885,
+            "G4__de_inferno": 0.12161307036876678,
+            "G4__de_mirage": 0.12801317870616913,
+            "G4__de_nuke": 0.10313830276330312
+          },
+          "parameters": 138957
+        },
+        "a1": {
+          "validation": 0.11261647981074122,
+          "folds": {
+            "G4__de_ancient": 0.1066539039214452,
+            "G4__de_anubis": 0.11138419061899185,
+            "G4__de_dust2": 0.10797279576460521,
+            "G4__de_inferno": 0.12052357196807861,
+            "G4__de_mirage": 0.12691396474838257,
+            "G4__de_nuke": 0.10225045184294383
+          },
+          "parameters": 139021
+        },
+        "a2": {
+          "validation": 0.11666208174493578,
+          "folds": {
+            "G4__de_ancient": 0.10871378829081853,
+            "G4__de_anubis": 0.11726422359546025,
+            "G4__de_dust2": 0.10930873453617096,
+            "G4__de_inferno": 0.12496064603328705,
+            "G4__de_mirage": 0.13391860326131186,
+            "G4__de_nuke": 0.10580649475256602
+          },
+          "parameters": 143117
+        },
+        "a3": {
+          "validation": 0.11292441810170809,
+          "folds": {
+            "G4__de_ancient": 0.10769550502300262,
+            "G4__de_anubis": 0.11214655389388402,
+            "G4__de_dust2": 0.10744784772396088,
+            "G4__de_inferno": 0.1207811211546262,
+            "G4__de_mirage": 0.12713995575904846,
+            "G4__de_nuke": 0.10233552505572636
+          },
+          "parameters": 139021
+        }
+      }
+    }
+  }
+}

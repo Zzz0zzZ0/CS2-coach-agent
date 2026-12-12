@@ -26,7 +26,7 @@ def test_equal_maps_and_missing_probe_stratum():
     assert strata["any_dead"]["metrics"] is None and strata["all_alive"]["windows"] == 3
 
 
-@pytest.mark.parametrize("variant", ["a1", "a2"])
+@pytest.mark.parametrize("variant", ["a1", "a2", "a3"])
 def test_development_receipt(variant):
     from scripts.summarize_ct_v2_counts import paired_summary, probe_strata, digest
     d = read(f"datasets/evaluation/ct_v2_{variant}.json")
@@ -49,6 +49,19 @@ def test_development_receipt(variant):
             for name in ("a0", variant):
                 a = r[name]
                 assert abs(a["survival"] + a["other_six"] - a["total"]) < 1e-7
+
+
+def test_reproduce_p1_selection():
+    from scripts.select_ct_v2_aggregation import selection
+    result = selection()
+    assert result == read("datasets/evaluation/ct_v2_p1_selection.json")
+    for family, item in result["families"].items():
+        assert item["best"] == ["a1"]
+        for variant in ("a1", "a2", "a3"):
+            report = read(f"datasets/evaluation/ct_v2_{variant}.json")
+            val = report["summary"][family]["validation"]
+            for name in ("a0", variant):
+                assert item["scores"][name]["validation"] == val[name]
 
 
 def test_selection_ignores_target_and_checks_pairing():
