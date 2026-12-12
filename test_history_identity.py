@@ -92,3 +92,64 @@ def test_milvus_document_metadata_survives_hybrid_search(tmp_path, monkeypatch):
     (hit, _), = search.search("Dust2", None, 1)
     assert set(SOURCE_FIELDS) <= set(client.hybrid_search.call_args.kwargs["output_fields"])
     assert all(hit.metadata[k] == docs[0].metadata[k] for k in SOURCE_FIELDS)
+
+
+def test_staged_collection_cannot_replace_active_index(monkeypatch):
+    from unittest.mock import Mock
+    from scripts import seed_knowledge as seed
+    from app.core import providers
+    server = Mock()
+    server.has_collection.return_value = True
+    server.describe_collection.return_value = {"fields": [{"name": k} for k in ("vector", "sparse")]}
+    monkeypatch.setattr(providers.settings, "MILVUS_COLLECTION", "release_a", raising=False)
+    monkeypatch.setattr(providers, "_kb_client_instance", None)
+    monkeypatch.setattr(providers, "MilvusClient", lambda **kwargs: server)
+    monkeypatch.setattr(providers, "get_embeddings", Mock())
+    monkeypatch.setattr(seed, "MilvusClient", lambda **kwargs: server)
+    monkeypatch.setattr(seed, "get_embeddings", Mock())
+    with pytest.raises(ValueError):
+        seed.seed_milvus_db([], collection_name="release_a")
+    server.drop_collection.assert_not_called()
+    assert providers.get_kb_client().hybrid_searcher.collection_name == "release_a"
+    server.describe_collection.assert_called_once_with("release_a", timeout=5)
+
+
+def test_dense_only_uses_native_vector_field_and_keeps_source():
+    from unittest.mock import Mock
+    from app.services.rag_service import MilvusDenseSearcher
+    client, embeddings = Mock(), Mock()
+    embeddings.embed_query.return_value = [0.2, 0.5]
+    client.search.return_value = [[{"entity": {"text": "sample", "demo_sha256": "b" * 64}, "distance": 0.6}]]
+    search = MilvusDenseSearcher(client, "test", embeddings, ["demo_sha256"])
+    (doc, score), = search.similarity_search_with_score("Mirage", k=3, expr="map == 'Mirage'")
+    assert doc.metadata["demo_sha256"] == "b" * 64 and score == 0.6
+    assert client.search.call_args.kwargs["filter"] == "map == 'Mirage'"
+    assert client.search.call_args.kwargs["anns_field"] == "vector"
+    client.hybrid_search.assert_not_called()
+
+
+def test_index_switch_cannot_mix_batches_on_retry(monkeypatch):
+    from app.core.config import settings
+    from app.services.round_windows import PARSER_VERSION
+    monkeypatch.setattr(settings, "HISTORY_DATASET_VERSION", "a" * 64, raising=False)
+    meta = dict(match_id="other", demo_sha256="2" * 64, parser_version=PARSER_VERSION)
+    blocked = hit("old", **meta, dataset_version="b" * 64)
+    mixed = [blocked, hit("unversioned", **meta),
+             hit("old_parser", **dict(meta, parser_version="legacy"), dataset_version="a" * 64)]
+    good = hit("new", **meta, dataset_version="a" * 64)
+    state = {"match": {"match_id": "mine", "demo_sha256": "1" * 64},
+             "retrieval_evidence": [blocked.as_dict()]}
+    result = asyncio.run(create_retrieve_node(Index(mixed), Index([good]))(state))
+    assert [item["source_id"] for item in result["retrieval_evidence"]] == ["new"]
+    assert "old" not in result["rag_context"]
+    assert result["retrieval_trace"]["dataset_version"] == "a" * 64
+
+
+def test_unpinned_mixed_batches_are_not_merged():
+    state = {"match": {"match_id": "mine"}}
+    old = hit("a", match_id="old", dataset_version="a")
+    new = hit("b", match_id="new", dataset_version="b")
+    result = asyncio.run(create_retrieve_node(Index([old]), Index([new]))(state))
+    assert not result["retrieval_evidence"]
+    assert not any(result["retrieval_trace"]["task_coverage"].values())
+    assert "mixed history batches rejected" in result["retrieval_trace"]["warnings"]

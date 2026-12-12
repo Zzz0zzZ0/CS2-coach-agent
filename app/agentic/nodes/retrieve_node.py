@@ -4,6 +4,8 @@ from dataclasses import replace
 from typing import Any
 
 from app.agentic.states import GraphState
+from app.core.config import settings
+from app.services.round_windows import PARSER_VERSION
 from app.services.history_identity import current_identity, independent
 from app.services.rag_service import KnowledgeBaseClient, RetrievalResult
 from app.services.relation_query_service import relation_intent, MESSAGES, relation_message
@@ -113,10 +115,27 @@ def create_retrieve_node(kb_client, graph_client=None):
         task_results = await asyncio.gather(*(retrieve_task(task) for task in tasks))
         identity = current_identity(state.get("match") or {})
 
-        def allowed(item):
-            return independent(_evidence_metadata(item), identity)
+        candidates = list(state.get("retrieval_evidence", []))
+        for _, result, _, graph_hits in task_results:
+            candidates.extend(graph_hits)
+            if result:
+                candidates.extend(result.evidence)
+        versions = {_evidence_metadata(hit).get("dataset_version") for hit in candidates}
+        versions.discard(None)
+        versions.discard("")
+        pinned = settings.HISTORY_DATASET_VERSION
+        conflict = not pinned and len(versions) > 1
+        batch = pinned or (next(iter(versions)) if len(versions) == 1 else None)
 
-        # Filter before computing coverage, selecting the top hits, or merging
+        def allowed(item):
+            meta = _evidence_metadata(item)
+            if conflict or (batch and meta.get("dataset_version") != batch):
+                return False
+            if (pinned or meta.get("parser_version")) and meta.get("parser_version") != PARSER_VERSION:
+                return False
+            return independent(meta, identity)
+
+        # Filter the returned candidates before computing coverage, combining hits or merging
         # retries. Mixed community totals cannot be corrected by hiding links.
         filtered = []
         for task, result, error, graph_hits in task_results:
@@ -133,7 +152,7 @@ def create_retrieve_node(kb_client, graph_client=None):
                     result = replace(result, evidence=kept, relation=relation,
                                      confidence=result.confidence if kept else 0.0)
             if removed:
-                error = f"{error} excluded {removed} overlapping or unidentified sources".strip()
+                error = f"{error} excluded {removed} overlapping, incompatible or unidentified sources".strip()
             filtered.append((task, result, error, hits))
         task_results = filtered
         evidence_by_key = {
@@ -143,9 +162,10 @@ def create_retrieve_node(kb_client, graph_client=None):
         }
         task_summary = [
             item for item in ([] if relation_plan else state.get("retrieval_task_results", []))
-            if item.get("task_id") not in {task["id"] for task in tasks}
+            if not conflict and (not batch or state.get("retrieval_trace", {}).get("dataset_version") == batch)
+            and item.get("task_id") not in {task["id"] for task in tasks}
         ]
-        warnings = []
+        warnings = ["mixed history batches rejected"] if conflict else []
 
         graph_count = 0
         for task, result, error, graph_evidence in task_results:
@@ -214,6 +234,7 @@ def create_retrieve_node(kb_client, graph_client=None):
             "retrieval_task_results": task_summary,
             "retrieval_trace": {
                 "filters": metadata,
+                "dataset_version": batch,
                 "warnings": list(dict.fromkeys(warnings)),
                 "evidence_count": len(evidence),
                 "graph_evidence_count": graph_count,

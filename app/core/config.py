@@ -28,6 +28,8 @@ class Settings:
     
     # 向量库配置 (Milvus)
     MILVUS_URI: str = os.getenv("MILVUS_URI", "http://localhost:19530")
+    HISTORY_DATASET_VERSION: str = os.getenv("HISTORY_DATASET_VERSION", "").strip()
+    MILVUS_COLLECTION: str = os.getenv("MILVUS_COLLECTION", "cs2_tactical_knowledge")
     MILVUS_TOKEN: str = os.getenv("MILVUS_TOKEN", "")
     RAG_HYBRID_ENABLED: bool = os.getenv("RAG_HYBRID_ENABLED", "true").lower() == "true"
     # Self-learning is opt-in and still requires explicit per-match approval.

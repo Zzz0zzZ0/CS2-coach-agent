@@ -92,14 +92,46 @@ def explicit_entity_terms(query: str) -> list[str]:
     return list(dict.fromkeys(terms))
 
 
-class MilvusHybridSearcher:
-    """Small adapter for Milvus native dense + BM25 retrieval."""
+class MilvusDenseSearcher:
+    """Read the dense field of a multi-vector collection without the legacy ORM."""
 
     def __init__(self, client: Any, collection_name: str, embeddings: Any, fields=()):
         self.identity_fields = [field for field in SOURCE_FIELDS if field in fields]
         self.client = client
         self.collection_name = collection_name
         self.embeddings = embeddings
+        self.output_fields = [*self.identity_fields, "map", "side", "tactic_type", "source", "match_id",
+                              "round_number", "parent_id", "context_level", "parent_content", "text"]
+
+    def similarity_search_with_score(self, query, k, expr=None):
+        hits = self.client.search(
+            collection_name=self.collection_name, data=[self.embeddings.embed_query(query)],
+            anns_field="vector", search_params={"metric_type": "COSINE", "params": {}},
+            limit=k, filter=expr or "", output_fields=self.output_fields,
+        )
+        return self._documents(hits)
+
+    def _documents(self, hits):
+        rows = hits[0] if hits and isinstance(hits[0], list) else hits
+        result = []
+        for hit in rows or []:
+            entity = hit.get("entity", {})
+            content = entity.get("text", "")
+            if not content:
+                continue
+            metadata = {key: entity[key] for key in self.output_fields
+                        if key != "text" and entity.get(key) is not None}
+            result.append(
+                (
+                    Document(page_content=content, metadata=metadata),
+                    float(hit.get("distance", hit.get("score", 0.0))),
+                )
+            )
+        return result
+
+
+class MilvusHybridSearcher(MilvusDenseSearcher):
+    """Fuse dense and BM25 candidates using reciprocal rank fusion."""
 
     def search(self, query: str, expr: str | None, limit: int) -> List[Tuple[Document, float]]:
         from pymilvus import AnnSearchRequest, RRFRanker
@@ -123,50 +155,9 @@ class MilvusHybridSearcher:
             reqs=[dense_request, sparse_request],
             ranker=RRFRanker(),
             limit=limit,
-            output_fields=[
-                *self.identity_fields,
-                "map",
-                "side",
-                "tactic_type",
-                "source",
-                "match_id",
-                "round_number",
-                "parent_id",
-                "context_level",
-                "parent_content",
-                "text",
-            ],
+            output_fields=self.output_fields,
         )
-        rows = hits[0] if hits and isinstance(hits[0], list) else hits
-        result = []
-        for hit in rows or []:
-            entity = hit.get("entity", {})
-            content = entity.get("text", "")
-            if not content:
-                continue
-            metadata = {
-                key: entity.get(key)
-                for key in (
-                    *self.identity_fields,
-                    "map",
-                    "side",
-                    "tactic_type",
-                    "source",
-                    "match_id",
-                    "round_number",
-                    "parent_id",
-                    "context_level",
-                    "parent_content",
-                )
-                if entity.get(key) is not None
-            }
-            result.append(
-                (
-                    Document(page_content=content, metadata=metadata),
-                    float(hit.get("distance", hit.get("score", 0.0))),
-                )
-            )
-        return result
+        return self._documents(hits)
 
 
 @dataclass(frozen=True)

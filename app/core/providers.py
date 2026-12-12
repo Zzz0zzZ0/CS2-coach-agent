@@ -15,7 +15,7 @@ from pymilvus import MilvusClient
 
 from app.core.config import settings
 from app.core.llm_budget import BudgetedChatModel, ModelBudget, ModelCallStopped
-from app.services.rag_service import KnowledgeBaseClient, MilvusHybridSearcher
+from app.services.rag_service import KnowledgeBaseClient, MilvusDenseSearcher, MilvusHybridSearcher
 from app.services.graph_rag_service import GraphRAGClient
 
 logger = logging.getLogger(__name__)
@@ -145,21 +145,19 @@ def get_kb_client():
     llm = get_llm() if settings.LLM_AUXILIARY_CALLS_ENABLED else None
     if _kb_client_instance is None:
         try:
+            client = MilvusClient(uri=settings.MILVUS_URI, token=settings.MILVUS_TOKEN, timeout=5)
+            fields = client.describe_collection(settings.MILVUS_COLLECTION, timeout=5).get("fields", [])
             embeddings = get_embeddings()
-            fields = MilvusClient(
-                uri=settings.MILVUS_URI,
-                token=settings.MILVUS_TOKEN,
-            ).describe_collection("cs2_tactical_knowledge").get("fields", [])
             field_names = {field.get("name") for field in fields}
             hybrid_searcher = None
-            if settings.RAG_HYBRID_ENABLED and {"vector", "sparse"}.issubset(field_names):
-                hybrid_searcher = MilvusHybridSearcher(
-                    fields=field_names,
-                    client=MilvusClient(uri=settings.MILVUS_URI, token=settings.MILVUS_TOKEN),
-                    collection_name="cs2_tactical_knowledge",
-                    embeddings=embeddings,
-                )
-                vectorstore = None
+            if {"vector", "sparse"}.issubset(field_names):
+                params = dict(fields=field_names, client=client, collection_name=settings.MILVUS_COLLECTION,
+                              embeddings=embeddings)
+                if settings.RAG_HYBRID_ENABLED:
+                    hybrid_searcher = MilvusHybridSearcher(**params)
+                    vectorstore = None
+                else:
+                    vectorstore = MilvusDenseSearcher(**params)
             else:
                 vectorstore = Milvus(
                     embedding_function=embeddings,
@@ -167,7 +165,7 @@ def get_kb_client():
                         "uri": settings.MILVUS_URI,
                         "token": settings.MILVUS_TOKEN,
                     },
-                    collection_name="cs2_tactical_knowledge",
+                    collection_name=settings.MILVUS_COLLECTION,
                 )
             _kb_client_instance = KnowledgeBaseClient(
                 vectorstore=vectorstore,
