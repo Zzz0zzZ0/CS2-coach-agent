@@ -160,12 +160,12 @@ The old-pair replay uses graded discounted gain, with cutoff $\min(5,N)$ and the
  \mathrm{DCG@\min(5,N)}=\sum_{k=1}^{\min(5,N)}
  \frac{2^{r_k}-1}{\log_2(k+1)}.
 \end{equation}
-Grades for an exact pair are averaged before ranking evaluation; missing or unjudgeable values are not zero. Singleton and all-zero-gain pools are undefined. Seeds are averaged within query before query macro-averaging. These candidate-pool scores do not establish full-library recall or new-series relevance.
+Grades for an exact pair are averaged before ranking evaluation; missing or unjudgeable values are not zero. Singleton and all-zero-gain pools are undefined. Seeds are averaged within query before query macro-averaging. These candidate-pool scores do not establish full-library recall or new-series relevance. The full results by condition and weight are in \path{datasets/evaluation/ct_existing_pool_replay_report.json}.
 
 Table~\ref{tab:oldpool} ranks only the eligible rated candidates for each old query, with gains $2^g-1$ and cutoff $\min(5,N)$. Neural seeds are averaged within each query before the query macro-average. The old materials omitted the new utility/score facets, candidate selection depended on earlier methods, and grader independence was not verified. This is an information-limited development observation, not a new independent tactical test or full-library retrieval metric. % [claim:C156] [evidence:E125,E126]
 
 \begin{table*}[t]
-\caption{Exploratory nDCG within the restricted old rated pool. Complete: three queries, 17 pairs. All numeric: five queries, 30 usefulness and 29 similarity records. All prespecified conditions and weights remain in the structured supplement.}
+\caption{Exploratory nDCG within the restricted old rated pool. Complete: three queries, 17 pairs. All numeric: five queries, 30 usefulness and 29 similarity records.}
 \label{tab:oldpool}
 \centering\small
 \begin{tabular}{lrrrr}

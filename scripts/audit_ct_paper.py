@@ -19,6 +19,28 @@ def table(path):
         return list(csv.DictReader(stream))
 
 
+def citation_errors(bib, manuscripts, sources):
+    """Each cited work must be evidence for the paragraph that cites it."""
+    errors = []
+    bindings = re.findall(r"^% \[source:(E\d+)\]\n@\w+\{([^,]+),", bib, re.M)
+    evidence = {key: eid for eid, key in bindings}
+    if len(evidence) != len(bindings) or set(evidence) != set(re.findall(r"^@\w+\{([^,]+),", bib, re.M)):
+        errors.append("bibliography source tags")
+    dois = [s["identifiers"]["doi"].strip().casefold() for s in sources]
+    for doi, count in Counter(dois).items():
+        if doi and count > 1:
+            errors.append(f"duplicate DOI: {doi}")
+    for name, text in manuscripts.items():
+        for number, line in enumerate(text.splitlines(), 1):
+            body, _, comment = line.partition("% [claim:")
+            ids = set(re.findall(r"\bE\d+\b", comment))
+            for group in re.findall(r"\\cite\{([^}]+)\}", body):
+                for key in group.split(","):
+                    if evidence.get(key.strip()) not in ids:
+                        errors.append(f"{name}:{number} citation evidence: {key}")
+    return errors
+
+
 def audit():
     claims = table(PAPER / "claims.csv")
     sources = json.loads((PAPER / "source_manifest.json").read_text(encoding="utf-8"))["sources"]
@@ -27,8 +49,11 @@ def audit():
     errors, seen, citations = [], [], set()
     if len(registry) != len(claims) or len(ids) != len(sources):
         errors.append("duplicate registry key")
-    for file in ("main.tex", "supplement.tex"):
-        tex = (MS / file).read_text(encoding="utf-8")
+    manuscripts = {name: (MS / name).read_text(encoding="utf-8")
+                   for name in ("main.tex", "supplement.tex")}
+    bibliography = (MS / "references.bib").read_text(encoding="utf-8")
+    errors.extend(citation_errors(bibliography, manuscripts, sources))
+    for file, tex in manuscripts.items():
         for keys in re.findall(r"\\cite\{([^}]+)\}", tex):
             citations.update(keys.split(","))
         for line in tex.splitlines():
@@ -46,7 +71,7 @@ def audit():
                 errors.append(key)
     if Counter(seen) != Counter(registry.keys()):
         errors.append("claim coverage")
-    bib = re.findall(r"^@\w+\{([^,]+),", (MS / "references.bib").read_text(encoding="utf-8"), re.M)
+    bib = re.findall(r"^@\w+\{([^,]+),", bibliography, re.M)
     if Counter(bib) != Counter(citations):
         errors.append("bibliography coverage")
     pinned = 0

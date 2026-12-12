@@ -108,7 +108,7 @@
         "pmid": "",
         "url": "https://arxiv.org/abs/2609.00065"
       },
-      "locator": "Current arXiv title, author, submission-history and DOI fields accessed 2026-10-25; installed workflow revision recorded in paper/README.md",
+      "locator": "Current arXiv title, author, submission-history and DOI fields accessed 2026-10-25; installed workflow revision recorded in paper/README.md; arXiv:2609.00065 p. 3, skill directory structure, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -366,7 +366,7 @@
         "pmid": "",
         "url": "https://jmlr.org/papers/v12/pedregosa11a.html"
       },
-      "locator": "JMLR primary record: 12(85):2825-2830, 2011; author/title metadata accessed 2026-10-25",
+      "locator": "JMLR primary record: 12(85):2825-2830, 2011; author/title metadata accessed 2026-10-25; JMLR 12, p. 2825, library and authorship, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -747,7 +747,7 @@
         "pmid": "",
         "url": "https://arxiv.org/abs/2007.01434"
       },
-      "locator": "Authors and abstract; final OpenReview record unavailable in this check.",
+      "locator": "Authors and abstract; final OpenReview record unavailable in this check.; arXiv:2007.01434 pp. 1-3, fairness and model selection, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -769,7 +769,7 @@
         "pmid": "",
         "url": "https://proceedings.mlr.press/v139/koh21a.html"
       },
-      "locator": "Official PMLR abstract and citation metadata, volume 139, pages 5637-5664.",
+      "locator": "Official PMLR abstract and citation metadata, volume 139, pages 5637-5664.; PMLR 139 PDF pp. 1-3, domain shifts, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -807,13 +807,13 @@
       "authors": [],
       "year": 2026,
       "identifiers": {
-        "doi": "10.1109/TG.2026.3745970",
+        "doi": "",
         "isbn": "",
         "pmcid": "",
         "pmid": "",
         "url": "https://api.crossref.org/works/10.1109/TG.2026.3745970"
       },
-      "locator": "datasets/evaluation/ct_citation_metadata_audit.json; sha256=a66395fda9fb2724c19382a9c9cebb57efc8cfad732f8c203a81cabf2ac761d4",
+      "locator": "datasets/evaluation/ct_citation_metadata_audit.json; sha256=a66395fda9fb2724c19382a9c9cebb57efc8cfad732f8c203a81cabf2ac761d4; Local audit of E205, subject DOI 10.1109/TG.2026.3745970. The audit itself has no DOI.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -835,7 +835,7 @@
         "pmid": "",
         "url": "https://www.nist.gov/publications/retrieval-evaluation-incomplete-information"
       },
-      "locator": "Author-institution abstract and publisher-deposited Crossref metadata.",
+      "locator": "Author-institution abstract and publisher-deposited Crossref metadata.; NIST pub_id=150469 PDF p. 1, incomplete judgments, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -857,7 +857,7 @@
         "pmid": "",
         "url": "https://api.crossref.org/works/10.1145/582415.582418"
       },
-      "locator": "Publisher-deposited abstract and metadata; exponential gain is this experiment choice, not an asserted identical original formula.",
+      "locator": "Publisher-deposited abstract and metadata; exponential gain is this experiment choice, not an asserted identical original formula.; Author PDF pp. 1-2, graded gain, discount and ideal ranking, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,
@@ -1456,6 +1456,62 @@
         "url": "https://arxiv.org/abs/2107.06495v4"
       },
       "locator": "arXiv:2107.06495v4, PDF pp. 11-12 (sketch query), 14-16 (expert evaluation), 18 (limitations); accessed 2026-12-12",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
+    },
+    {
+      "evidence_id": "E213",
+      "title": "Deep Sets",
+      "source_type": "conference_paper",
+      "authors": [
+        "Manzil Zaheer",
+        "Satwik Kottur",
+        "Siamak Ravanbakhsh",
+        "Barnabas Poczos",
+        "Ruslan Salakhutdinov",
+        "Alexander J Smola"
+      ],
+      "year": 2017,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/f22e4747da1aa27e363d86d40ff442fe-Abstract.html"
+      },
+      "locator": "NeurIPS 2017 record and arXiv:1703.06114 pp. 1-3, permutation invariance, checked 2026-12-12.",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
+    },
+    {
+      "evidence_id": "E214",
+      "title": "Janossy Pooling: Learning Deep Permutation-Invariant Functions for Variable-Size Inputs",
+      "source_type": "conference_paper",
+      "authors": [
+        "Ryan L. Murphy",
+        "Balasubramaniam Srinivasan",
+        "Vinayak Rao",
+        "Bruno Ribeiro"
+      ],
+      "year": 2019,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://arxiv.org/abs/1811.01900"
+      },
+      "locator": "ICLR 2019 paper, arXiv:1811.01900 pp. 1-2, averaging over permutations, checked 2026-12-12.",
       "confidentiality": "public",
       "verification": {
         "source_opened": false,

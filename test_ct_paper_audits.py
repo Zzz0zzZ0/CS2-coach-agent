@@ -3,6 +3,17 @@ import pytest
 
 from scripts import audit_ct_frozen as frozen
 from scripts import audit_ct_secondary as secondary
+from scripts.audit_ct_paper import audit, citation_errors
+
+
+def test_paper_bindings_and_citation_evidence():
+    assert audit()["errors"] == []
+    bib = "% [source:E1]\n@article{one,\n}\n% [source:E2]\n@article{two,\n}"
+    tex = {"main.tex": r"\cite{one,two} % [claim:C1] [evidence:E1]"}
+    sources = [{"identifiers": {"doi": d}} for d in ("10.1234/A", "10.1234/a", "", "")]
+    assert citation_errors(bib, tex, sources) == [
+        "duplicate DOI: 10.1234/a", "main.tex:1 citation evidence: two"]
+    assert citation_errors(bib, {"main.tex": tex["main.tex"].replace("E1]", "E1,E2]")}, []) == []
 
 
 def test_registered_pool_tables_and_tampered_macro(monkeypatch):
