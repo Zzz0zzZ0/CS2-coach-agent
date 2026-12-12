@@ -4,6 +4,7 @@ import hashlib
 import time
 from functools import lru_cache
 from pathlib import Path
+from celery.exceptions import Ignore
 from app.core.celery_app import celery_app
 from app.domain.match_models import MatchWebhookPayload, validate_rounds
 from app.core.providers import get_graph_client, get_llm, get_kb_client
@@ -25,6 +26,8 @@ def _claim(store, task_id, metadata):
     if store.start(task_id, metadata):
         return None
     existing = store.get(task_id)
+    if existing["status"] == "CANCELLED":
+        raise Ignore()
     if existing["status"] == "SUCCESS":
         return existing["result"]
     # A duplicate delivery must not replay a paid or interrupted operation.
@@ -127,7 +130,8 @@ def process_webhook_match_task(self, payload_dict: dict):
     try:
         payload = MatchWebhookPayload(**payload_dict)
         return _run_match_analysis(payload, self.request.id)
-        
+    except Ignore:
+        raise
     except Exception as e:
         logger.error(f"Celery 执行阻断级异常: {e}", exc_info=True)
         self.update_state(state="FAILURE", meta={"exc_type": type(e).__name__, "exc_message": str(e)})

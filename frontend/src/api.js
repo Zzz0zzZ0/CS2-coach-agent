@@ -18,6 +18,10 @@ export function getAnalysisRuns() {
   return request("/api/tasks");
 }
 
+export function cancelUnclaimed(id) {
+  return request(`/api/tasks/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+}
+
 export function retryAnalysis(id) {
   return request(`/api/tasks/${encodeURIComponent(id)}/retry`, { method: "POST" });
 }

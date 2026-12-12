@@ -14,6 +14,7 @@ import {
   getTeamTactics,
   getTask,
   retryAnalysis,
+  cancelUnclaimed,
   getAnalysisRuns,
   askAnalysis,
   searchGraph,
@@ -44,7 +45,7 @@ function formatNumber(value) {
 function statusLabel(status, resultStatus) {
   if (status === "SUCCESS" && resultStatus === "needs_review") return "执行完成 · 质量待审查";
   return { PENDING: "等待确认", QUEUED: "已投递，等待处理", QUEUE_DELAYED: "等待接收时间较长，请检查 Worker", DELIVERY_UNKNOWN: "投递未确认，请先勿重复上传",
-    UNKNOWN: "未找到任务或结果已过期", STALLED: "心跳超时，疑似中断", STARTED: "运行中", SUCCESS: "已完成", FAILURE: "失败" }[status] || status || "待提交";
+    CANCELLED: "已取消", UNKNOWN: "未找到任务或结果已过期", STALLED: "心跳超时，疑似中断", STARTED: "运行中", SUCCESS: "已完成", FAILURE: "失败" }[status] || status || "待提交";
 }
 
 function App() {
@@ -54,7 +55,7 @@ function App() {
   const [task, setTask] = useState(null);
   const [paused, setPaused] = useState(false);
   const [pollError, setPollError] = useState("");
-  const finished = task?.status === "SUCCESS" || task?.status === "FAILURE";
+  const finished = ["SUCCESS", "FAILURE", "CANCELLED"].includes(task?.status);
   const [recentRuns, setRecentRuns] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -198,7 +199,7 @@ function App() {
         if (controller.signal.aborted) return;
         setTask(next);
         setPollError("");
-        if (["SUCCESS", "FAILURE"].includes(next.status)) return;
+        if (["SUCCESS", "FAILURE", "CANCELLED"].includes(next.status)) return;
       } catch (reason) {
         if (controller.signal.aborted) return;
         setPollError(reason.message);
@@ -226,6 +227,19 @@ function App() {
     const url = new URL(window.location.href);
     url.searchParams.set("task_id", id);
     window.history.replaceState(null, "", url);
+  }
+
+  async function cancelWaiting() {
+    if (!window.confirm("取消尚未被 Worker 接收的任务，并清理对应的临时文件？")) return;
+    setBusy(true);
+    try {
+      const updated = await cancelUnclaimed(taskId);
+      setTask(current => current?.task_id === updated.task_id ? updated : current);
+    } catch (reason) {
+      setError(reason.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function retrySaved() {
@@ -353,6 +367,11 @@ function App() {
             </select>
           </label>}
           {task && <div className="task-line"><span className={`status-dot ${task.status === "SUCCESS" && task.result?.status !== "needs_review" ? "success" : task.status === "FAILURE" || task.result?.status === "needs_review" ? "danger" : ""}`} />任务 {task.task_id} · {statusLabel(task.status, task.result?.status)}</div>}
+          {["DELIVERY_UNKNOWN", "QUEUE_DELAYED", "QUEUED"].includes(task?.status) &&
+            (task?.metadata?.staged_name || task?.metadata?.retry_of) &&
+            <button type="button" disabled={busy} onClick={cancelWaiting}>取消等待中的任务</button>}
+          {task?.status === "CANCELLED" && task.metadata?.staged_name && !task.metadata.cleanup_complete &&
+            <button type="button" disabled={busy} onClick={cancelWaiting}>重新核对并清理临时文件</button>}
           {task?.metadata?.retry_of && <small>重试来源 {task.metadata.retry_of}</small>}
           {task?.status === "FAILURE" && task.metadata?.payload_sha256 &&
             <button type="button" disabled={busy} onClick={retrySaved}>使用已保存输入重试</button>}

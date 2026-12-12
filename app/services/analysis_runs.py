@@ -27,6 +27,20 @@ class AnalysisRunStore:
         return self._insert(task_id, {"source": "payload", "retry_of": parent},
                             "DELIVERY_UNKNOWN", expected_digest=digest)
 
+    def cancel_unclaimed(self, task_id):
+        """Commit a tombstone before any cleanup. The worker claims the same row."""
+        if not self.path.exists():
+            return None
+        with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
+            db.execute("""UPDATE runs SET status='CANCELLED',updated_at=?
+                          WHERE id=? AND status IN ('QUEUED','DELIVERY_UNKNOWN')
+                          AND (json_extract(metadata,'$.staged_name') IS NOT NULL
+                               OR json_extract(metadata,'$.retry_of') IS NOT NULL)""",
+                       (time.time(), task_id))
+            row = db.execute("SELECT metadata FROM runs WHERE id=? AND status='CANCELLED'",
+                             (task_id,)).fetchone()
+            return json.loads(row[0]) if row else None
+
     def acknowledge_upload(self, task_id, *, rejected=False):
         # A fast worker may already have claimed or completed this task.
         with closing(sqlite3.connect(self.path, timeout=5)) as db, db:
@@ -62,7 +76,7 @@ class AnalysisRunStore:
                 if not row or not row[0] or hashlib.sha256(row[0].encode()).hexdigest() != expected_digest:
                     return False
                 if db.execute("""SELECT 1 FROM runs WHERE json_extract(metadata,'$.retry_of')=?
-                               AND error IS NOT 'PublishRejected' LIMIT 1""", (parent,)).fetchone():
+                               AND status <> 'CANCELLED' AND error IS NOT 'PublishRejected' LIMIT 1""", (parent,)).fetchone():
                     return False
             inserted = db.execute('INSERT OR IGNORE INTO runs VALUES (?,?,?,?,?,?,NULL,NULL,NULL)',
                 (task_id, status, now, now, version, json.dumps(metadata))).rowcount == 1

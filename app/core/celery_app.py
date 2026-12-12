@@ -1,4 +1,6 @@
 from celery import Celery
+from kombu.exceptions import EncodeError, OperationalError
+from redis.exceptions import ConnectionError as RedisConnectionError
 from app.core.config import settings
 
 celery_app = Celery(
@@ -17,3 +19,15 @@ celery_app.conf.update(
     task_track_started=True,
     task_time_limit=3600, # 一小时硬性超时
 )
+
+
+def publish_rejected(error):
+    # Redis transport wraps a refused connect twice. Do not infer rejection
+    # from a generic transport error, disconnect, or a response timeout.
+    if isinstance(error, (ConnectionRefusedError, EncodeError)):
+        return True
+    if isinstance(error, OperationalError):
+        error = error.__cause__ or error.__context__
+    return isinstance(error, RedisConnectionError) and isinstance(
+        error.__cause__ or error.__context__, ConnectionRefusedError
+    )

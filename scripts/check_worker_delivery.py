@@ -42,7 +42,23 @@ def check(demo, work, port):
 
     backend = Redis(port=port, host="127.0.0.1", db=1)
     wait_for(lambda: backend.ping(), 10)
+    from unittest.mock import patch
+    from app.services.analysis_runs import AnalysisRunStore
+    store = AnalysisRunStore()
     client = TestClient(app)
+    publish = task.apply_async
+
+    def lose_reply(**options):
+        publish(**options)
+        raise TimeoutError()
+
+    # Publish for real and then suppress the reply before the API sees it.
+    with patch.object(task, "apply_async", lose_reply):
+        uncertain = client.post("/api/upload-demo", files={"file": ("cancel.dem", b"unclaimed")})
+    assert uncertain.status_code == 202
+    cancelled = uncertain.json()["task_id"]
+    assert client.post(f"/api/tasks/{cancelled}/cancel").status_code == 200
+    assert not (Path("data") / uncertain.json()["temp_filename"]).exists()
     with demo.open("rb") as stream:
         response = client.post("/api/upload-demo", files={"file": (demo.name, stream)})
     assert response.status_code == 200, response.text
@@ -54,7 +70,7 @@ def check(demo, work, port):
         return client.get("/api/tasks/" + task_id).json()
 
     assert saved()["status"] == "QUEUED" and path.exists()
-    assert Redis(port=port, host="127.0.0.1").llen("celery") == 1
+    assert Redis(port=port, host="127.0.0.1").llen("celery") == 2
     started = time.monotonic()
     with open("worker.log", "wb") as log:
         worker = subprocess.Popen(
@@ -84,13 +100,25 @@ def check(demo, work, port):
             task.apply_async(args=(str(path), demo.name), kwargs={"auto_delete": True}, task_id=task_id)
             wait_for(ready)
             assert task.AsyncResult(task_id).successful() and saved() == first
+            assert store.get(cancelled)["status"] == "CANCELLED" and not store.get(cancelled)["events"]
+            # Simulate a post-parse failure without modifying the completed report.
+            assert store.start("failed-snapshot", {"source": "payload"})
+            store.save_input("failed-snapshot", json.loads(store.read_input(task_id)["input_json"]))
+            store.finish("failed-snapshot", error="InjectedFailure")
+            retry = client.post("/api/tasks/failed-snapshot/retry")
+            assert retry.status_code == 202
+            child = retry.json()["task_id"]
+            wait_for(lambda: task.AsyncResult(child).ready())
+            recovered = store.get(child)
+            assert recovered["metadata"]["retry_of"] == "failed-snapshot"
+            assert recovered["status"] == "SUCCESS" and recovered["result"]["metrics"] == first["result"]["metrics"]
+            assert store.get("failed-snapshot")["status"] == "FAILURE"
+            assert client.post("/api/tasks/failed-snapshot/retry").status_code == 409
             # Interrupt only our own solo worker, while it is parsing a second upload.
             with demo.open("rb") as stream:
                 second = client.post("/api/upload-demo", files={"file": (demo.name, stream)}).json()
             second_path = Path("data") / second["temp_filename"]
             second_id = second["task_id"]
-            from app.services.analysis_runs import AnalysisRunStore
-            store = AnalysisRunStore()
             wait_for(lambda: store.get(second_id)["status"] == "STARTED", timeout=15)
             worker.terminate()
             worker.wait(timeout=15)
@@ -100,6 +128,7 @@ def check(demo, work, port):
             assert client.get("/api/tasks/" + second_id).json()["status"] == "STALLED"
             assert saved() == first
             print(json.dumps(dict(demo=demo.name, rounds=rounds, seconds=duration, queued=True, stalled=True,
+                                  retry=True, cancelled_late_delivery=True,
                                   cleanup=True, expired_result_recovered=True, duplicate_reused=True)))
         except Exception:
             print(Path("worker.log").read_text("utf-8", errors="replace")[-2000:], file=sys.stderr)

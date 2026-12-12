@@ -5,7 +5,7 @@ import time
 from app.core.config import settings
 from fastapi import APIRouter, HTTPException, Query, Request
 from celery.result import AsyncResult
-from app.core.celery_app import celery_app
+from app.core.celery_app import celery_app, publish_rejected
 from app.services.analysis_runs import AnalysisRunStore
 from app.domain.match_models import MatchWebhookPayload
 from app.services.tasks import process_webhook_match_task
@@ -38,7 +38,7 @@ def retry_failed_analysis(task_id: str):
     try:
         process_webhook_match_task.apply_async(args=(payload.model_dump(),), task_id=child, retry=False)
     except Exception as error:
-        if isinstance(error, ConnectionRefusedError):
+        if publish_rejected(error):
             try:
                 if store.acknowledge_upload(child, rejected=True):
                     raise HTTPException(503, "Retry rejected by queue.") from None
