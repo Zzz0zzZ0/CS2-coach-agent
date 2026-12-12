@@ -22,6 +22,7 @@ import {
   uploadDemo,
 } from "./api";
 import "./styles.css";
+import ModeReview, { reportSources } from "./ModeReview";
 
 const FLOW = ["Parse", "Initialize", "Supervisor", "Tools", "Router", "Retrieve", "Critique", "Analyst", "Coach", "Verifier"];
 const FEATURED_TEAMS = ["Falcons", "Spirit", "Vitality", "FURIA", "MOUZ"];
@@ -99,10 +100,7 @@ function App() {
 
   const analysis = task?.status === "SUCCESS" ? task.result?.analysis || task.result : null;
   const metrics = analysis?.metrics || {};
-  const evidenceItems = [
-    ...(analysis?.current_evidence || []).map((item, index) => ({ ...item, citation: `C${index + 1}` })),
-    ...(analysis?.retrieval_evidence || []).map((item, index) => ({ ...item, citation: `E${index + 1}` })),
-  ];
+  const evidenceItems = reportSources(analysis);
 
   useEffect(() => {
     getLlmStatus()
@@ -386,6 +384,8 @@ function App() {
 
         <section className="metrics-grid"><Metric label="TOTAL ROUNDS" value={metrics.rounds_total} suffix=" rounds" /><Metric label="KILLS" value={metrics.kills_total} /><Metric label="FIRST KILLS" value={metrics.first_kills_total} accent /><Metric label="COACH TOKENS" value={analysis?.model_usage?.total_tokens ?? "—"} text={analysis?.model_usage?.total_tokens == null} /><Metric label="VERIFIER" value={analysis ? analysis.verification_report?.status || "review" : "—"} text /></section>
 
+        {analysis?.review && <ModeReview key={task.task_id} analysis={analysis} evidenceItems={evidenceItems} />}
+
         <section className="report-card card"><div className="section-heading"><div><p className="eyebrow">03 / COACHING REPORT</p><h2>Analyst × Coach</h2></div><span className="chip">EVIDENCE-BOUND</span></div><div className="report-columns"><ReportBlock title="ANALYST / 发生了什么" text={analysis?.analyst_report} empty="提交 Demo 后，这里显示确定性指标与数据报告。" /><ReportBlock title="COACH / 应该怎么做" text={analysis?.coach_advice} empty="Coach 会基于当前 [C#] 与历史 [E#] 证据生成训练建议。" /></div></section>
 
         {analysis && <ReportVerification verification={analysis.verification_report} />}
@@ -427,7 +427,7 @@ function App() {
 }
 
 function ReportVerification({ verification }) {
-  const labels = { source_metrics: "输入事件与指标", source_evidence: "当前引用与来源", analyst_report: "Analyst 报告", coach_report: "Coach 报告", source_input: "输入完整性", coach_priorities: "训练主题范围" };
+  const labels = { mode_review: "专属条目与对照分母", source_metrics: "输入事件与指标", source_evidence: "当前引用与来源", analyst_report: "Analyst 报告", coach_report: "Coach 报告", source_input: "输入完整性", coach_priorities: "训练主题范围" };
   return <section className="verification-card card" aria-label="报告核验详情">
     <div className="section-heading"><div><p className="eyebrow">REPORT / VERIFICATION</p><h2>报告核验详情</h2></div><span className="chip">{verification?.checks ? "来源一致性" : "旧版引用检查"}</span></div>
     {verification?.checks ? <>

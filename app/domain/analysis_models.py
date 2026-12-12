@@ -51,4 +51,5 @@ class AnalysisResult(BaseModel):
     retrieval_evidence: List[Dict[str, Any]] = Field(default_factory=list)
     verification_report: Dict[str, Any] = Field(default_factory=dict)
     analysis_mode: str = "demo_forensic"
+    review: Optional[Dict[str, Any]] = None
     knowledge_review: Dict[str, Any] = Field(default_factory=dict)

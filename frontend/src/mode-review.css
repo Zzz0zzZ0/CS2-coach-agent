@@ -1,0 +1,21 @@
+.mode-review { grid-column: 1 / -1; min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.mode-review h3 { margin: 0 0 6px; font-size: 16px; color: #e7f0ff; }
+.mode-review .section-heading { flex-wrap: wrap; margin-bottom: 8px; }
+.review-grid, .review-stats { display: grid; align-items: start; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.review-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.review-tabs button, .review-tabs select { max-width: 100%; background: #0c2038; border: 1px solid #345271; border-radius: 6px; color: #c1d3ea; padding: 9px 13px; }
+.review-tabs button[aria-pressed=true] { border-color: #76e4c3; color: #8df4d5; background: #103939; }
+.review-tabs select:disabled { opacity: .5; }
+.review-stat, .review-source { min-width: 0; border-radius: 7px; border: 1px solid #26425c; background: #091a2c; padding: 16px; }
+.review-stat strong { display: block; color: #77e5c5; font-size: 24px; margin: 5px 0; }
+.mode-review small { display: block; color: #a1b6cd; font-size: 12px; }
+.review-action { color: #9cf4d9; margin-bottom: 15px; }
+.mode-review summary { color: #88c8fa; cursor: pointer; }
+.review-rounds { margin-top: 12px; }
+.review-rounds > summary { margin-bottom: 10px; }
+.review-source { padding: 9px 12px; background: #102841; font-size: 13px; }
+.review-stat .review-source + .review-source { margin-top: 6px; }
+.review-source summary span + span { margin-left: 8px; color: #77e5c5; font-family: monospace; }
+.review-source > div { margin-top: 10px; }
+@media (max-width: 900px) { .review-grid, .review-stats { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 560px) { .mode-review { padding: 16px; } .review-tabs select { width: 100%; } }

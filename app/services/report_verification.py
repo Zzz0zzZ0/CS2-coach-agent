@@ -7,6 +7,7 @@ not an independent parser, an NLP fact checker, or a coaching-quality judgment.
 from app.agentic.nodes.analyst_node import render_analyst_report
 from app.agentic.nodes.coach_node import _PRIORITIES, _render_report
 from app.domain.match_models import validate_rounds
+from app.services.mode_review import MODES, build_review, render_review
 from app.services.round_windows import EVENT_FIELDS
 from app.services.metrics_service import build_current_match_evidence, calculate_metrics
 
@@ -63,14 +64,14 @@ def _input_quality(rounds):
             "uncertain_rounds": uncertain, "conflicting_rounds": conflicts}
 
 
-def verify_report_facts(state: dict) -> dict:
+def verify_report_facts(state: dict, graph_client=None) -> dict:
     result = {
         "scope": "deterministic_report_contract",
         "checks": [],
         "limitations": [
             "核验范围为规范化输入、派生指标、当前来源与固定报告模板的一致性。",
             "复用指标计算与报告模板，不是独立解析器或通用自然语言事实核验。",
-            "不核验历史证据正文、战术因果或训练建议质量。",
+            "战术对照按本地图谱重新核算。通用检索正文、战术因果和建议质量不在核验范围内。",
         ],
     }
     match = state.get("match")
@@ -122,7 +123,16 @@ def verify_report_facts(state: dict) -> dict:
         result["checks"].append({"id": "coach_priorities", "status": "fail",
                                  "reason": "missing_or_invalid_priority_ids"})
 
-    reports = {"analyst_report": render_analyst_report(match, metrics)}
+    requested = (match.get("extra_data") or {}).get("analysis_mode") or match.get("analysis_mode")
+    mode = requested if requested in MODES else state.get("analysis_mode")
+    expected_review = build_review(mode, match, metrics, evidence, graph_client,
+                                   len(state.get("retrieval_evidence", [])),
+                                   state.get("retrieval_trace", {}).get("dataset_version"))
+    if expected_review or state.get("review") is not None:
+        result["checks"].append(_check("mode_review", [mode, expected_review],
+                                      [state.get("analysis_mode"), state.get("review")],
+                                      len((expected_review or {}).get("items", []))))
+    reports = {"analyst_report": render_review(expected_review) + render_analyst_report(match, metrics)}
     if valid_priorities:
         reports["coach_report"] = _render_report(metrics, priorities)
     for name, expected in reports.items():

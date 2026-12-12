@@ -28,9 +28,9 @@ def create_workflow_app(llm, kb_client, graph_client=None, on_event=None):
     node_tools = create_tool_node()
     node_retrieve = create_retrieve_node(kb_client, graph_client)
     node_critique = create_critique_node(auxiliary_llm)
-    node_analyst = create_analyst_node(llm)
+    node_analyst = create_analyst_node(llm, graph_client)
     node_coach = create_coach_node(llm)
-    node_verify = create_verify_node()
+    node_verify = create_verify_node(graph_client)
 
     attempts = {}
 

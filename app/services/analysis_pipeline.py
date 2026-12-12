@@ -55,6 +55,7 @@ class AnalysisPipeline:
             match_id=payload.match_id,
             map_name=payload.map_name,
             metrics=metrics,
+            review=final_state.get("review"),
             analyst_report=final_state.get("analyst_report", ""),
             coach_advice=final_state.get("coach_advice", ""),
             coach_decision=final_state.get("coach_decision", {}),

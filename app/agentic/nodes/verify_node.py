@@ -1,14 +1,18 @@
+import asyncio
 import re
 
 from app.agentic.states import GraphState
 from app.services.report_verification import verify_report_facts
 
 
-def create_verify_node():
+def create_verify_node(graph_client=None):
     async def node_verify(state: GraphState) -> dict:
+        review = state.get("review")
+        sources = review.get("history_sources") if isinstance(review, dict) else None
+        extra_count = len(sources) if isinstance(sources, list) else 0
         historical_ids = {
             f"E{index}"
-            for index, _ in enumerate(state.get("retrieval_evidence", []), start=1)
+            for index in range(1, 1 + len(state.get("retrieval_evidence", [])) + extra_count)
         }
         current_ids = {
             f"C{index}"
@@ -42,7 +46,7 @@ def create_verify_node():
             name for name in ("analyst_report", "coach_advice")
             if not str(state.get(name, "")).strip()
         ]
-        facts = verify_report_facts(state)
+        facts = await asyncio.to_thread(verify_report_facts, state, graph_client)
         return {
             "verification_report": {
                 "status": "needs_review" if (

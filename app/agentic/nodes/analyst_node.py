@@ -1,4 +1,6 @@
+import asyncio
 import logging
+from app.services.mode_review import build_review, render_review
 from app.agentic.states import GraphState
 
 logger = logging.getLogger(__name__)
@@ -63,8 +65,12 @@ def render_analyst_report(match: dict, metrics: dict) -> str:
     return report
 
 
-def create_analyst_node(llm):
+def create_analyst_node(llm, graph_client=None):
     async def node_analyst(state: GraphState) -> dict:
         logger.info(">>> 执行图节点: [Analyst] 生成确定性比赛事实报告...")
-        return {"analyst_report": render_analyst_report(state.get("match", {}), state.get("metrics", {}))}
+        match, metrics = state.get("match", {}), state.get("metrics", {})
+        review = await asyncio.to_thread(
+            build_review, state.get("analysis_mode"), match, metrics, state.get("current_evidence", []),
+            graph_client, len(state.get("retrieval_evidence", [])), state.get("retrieval_trace", {}).get("dataset_version"))
+        return {"review": review, "analyst_report": render_review(review) + render_analyst_report(match, metrics)}
     return node_analyst

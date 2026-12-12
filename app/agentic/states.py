@@ -21,6 +21,7 @@ class GraphState(TypedDict, total=False):
     retrieval_available: bool
     graph_available: bool
     critique_feedback: str
+    review: Dict[str, Any] | None
     analyst_report: str
     coach_advice: str
     coach_decision: Dict[str, Any]
