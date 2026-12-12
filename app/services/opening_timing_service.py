@@ -18,7 +18,10 @@ def round_wins_from_rosters(winners, rosters):
     return dict(counts)
 
 
-def audit_opening_timing(rounds, frame):
+def audit_opening_timing(rounds, frame, *, through_second=20):
+    if type(through_second) is not int or through_second < 1:
+        raise ValueError("through_second must be a positive integer")
+    sample_count = through_second + 1
     results = []
     for row in rounds:
         if row["side"] != "CT":
@@ -31,9 +34,9 @@ def audit_opening_timing(rounds, frame):
         if not {"tick", *CLOCK_PROPERTIES}.issubset(frame.columns):
             item["reasons"].append("missing_clock_fields")
             continue
-        ticks = [row["freeze_end_tick"] + second * 64 for second in range(21)]
+        ticks = [row["freeze_end_tick"] + second * 64 for second in range(sample_count)]
         selected = frame[frame["tick"].isin(ticks)][["tick", *CLOCK_PROPERTIES]].drop_duplicates()
-        if len(selected) != 21 or selected["tick"].nunique() != 21:
+        if len(selected) != sample_count or selected["tick"].nunique() != sample_count:
             item["reasons"].append("missing_or_inconsistent_clock_samples")
             continue
         selected = selected.set_index("tick").loc[ticks]
@@ -42,7 +45,7 @@ def audit_opening_timing(rounds, frame):
             item["reasons"].append("nonfinite_clock_state")
             continue
         elapsed = selected["game_time"].to_numpy() - selected["game_time"].iloc[0]
-        item["max_offset_error_seconds"] = float(np.max(np.abs(elapsed - np.arange(21))))
+        item["max_offset_error_seconds"] = float(np.max(np.abs(elapsed - np.arange(sample_count))))
         item["paused_tick_delta"] = int(selected[RULES + "m_nTotalPausedTicks"].max() - selected[RULES + "m_nTotalPausedTicks"].iloc[0])
         if item["max_offset_error_seconds"] > 1 / 64:
             item["reasons"].append("clock_offset_mismatch")
@@ -58,5 +61,5 @@ def audit_opening_timing(rounds, frame):
             item["reasons"].append("engine_round_start_mismatch")
         item["passed"] = not item["reasons"]
     return {"scope": "engine-clock consistency at 1-second intervals; not wall-clock or navigation validation",
-            "assumed_tick_rate": 64, "samples_per_eligible_round": 21,
+            "assumed_tick_rate": 64, "samples_per_eligible_round": sample_count,
             "rounds": results, "passed": sum(r["passed"] for r in results), "total": len(results)}
