@@ -8,6 +8,14 @@
 
 ## 本次核查
 
+2026-12-12 第五轮已生成署名申请工作稿。本机 `output/tagnet/audit_dec12/draft5/main.pdf` 和 `supplement.pdf` 分别为 9 页和 4 页，见[构建收据](../../datasets/evaluation/ct_manuscript_build_20261212_r5.json)。采用[既有确认](AUTHOR_REVIEW.md)的唯一人类作者、拟用英文名及单位，补充材料附录 E 区分评分参与、作者工作和 AI 辅助。请勿把署名稿用作匿名审稿文件。
+
+- [逐系列复算](../../datasets/evaluation/ct_series_audit_20261212.json)复现两套区间。附录 C 新增 C229，逐图、逐重复队名排除均为事后描述。Anubis 占估计方差 66.2%。去除 PARIVISION 会失去全部 Dust2 数据，六图估计明确保留为空。原冻结样本、模型与主分析均未变。没有新增人工题。
+- 115 条主张、68 条来源、14 篇参考文献和 54 个本地哈希核对通过。K-Dense 来源格式和引用检查通过，严格模式保留 68 条 SOURCE_NOT_VERIFIED。全量测试 595 项和 6 个子测试通过，1 条 Starlette 弃用警告。命令见[复现说明](REPRODUCIBILITY.md#工作稿pdf构建)。
+- 下一步核定资助和利益冲突，按作者核读表处理声明、署名校对及材料访问范围。通讯邮箱可在定稿时补。原始评分、身份信息和录像不加入申请附件。
+
+### 第四轮记录
+
 2026-12-12 第四轮按 [K-Dense 工作流核对记录](KDENSE_REVIEW_20261212.md)修复 DOI 重复、文献与主张绑定缺口及旧评分结果定位。当前 114 条主张、66 条来源、14 篇参考文献。主稿和补充材料位于本机 `output/tagnet/audit_dec12/draft4/`，见[第四轮收据](../../datasets/evaluation/ct_manuscript_build_20261212_r4.json)。下一步按记录末尾的清单核实个人贡献和材料权限，保留零新增人工评价方案。
 
 ### 第三轮记录

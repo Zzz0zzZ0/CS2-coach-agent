@@ -58,6 +58,24 @@ python scripts/run_ct_reconstruction.py --protocol datasets/selections/ct_recons
 
 ## 工作稿PDF构建
 
+第五轮使用下方命令，将目录名 draft3 换为 draft5。[署名版收据](../../datasets/evaluation/ct_manuscript_build_20261212_r5.json)记录本机哈希。核看全部页面缩略图及主稿首页、补充第 1、3、4 页局部。字体全部嵌入，无越界或未定义引用。主稿 3 条 Underfull，补充 0 条。
+
+### 第五轮逐系列统计复算
+
+从仓库根目录执行，使用项目科学计算环境。参考 K-Dense statistical-analysis 的估计目标、抽样单位和假设检查流程。区间由项目脚本计算，没有运行该技能的示例软件栈。
+
+```powershell
+python -X utf8 -m scripts.audit_ct_series
+python -X utf8 -m scripts.audit_ct_paper
+python -X utf8 -m pytest -q -ra --tb=short
+```
+
+对照采集清单、候补队名、主结果和图源表。逐系列取两个损失的对数差。每图两场的差值平方除以四即该图均值的估计方差。六图方差之和除以 36 得总均值的估计方差。各图方差份额平方和的倒数给出 Welch–Satterthwaite 自由度，每图残差自由度均为 1。两套比值区间与冻结记录在 1e-10 内一致。Python 3.11 项目环境生成[结果文件](../../datasets/evaluation/ct_series_audit_20261212.json)，另用 Python 3.13.9 和 SciPy 1.16.3 复算。
+
+逐图排除改为剩余五图等权。逐重复队名排除仍要求六图齐全，缺图输出 null。名称来自预列清单，按实际采集的系列 ID 连接，包含 Mirage 替补。没有按队员身份合并。两项均为事后敏感性分析，不能消除队伍或赛事相关性。日志见本机 output/tagnet/audit_dec12 下的 draft5 和 pytest5.log。
+
+### 第四轮构建存档
+
 第四轮使用下方命令，将目录名 draft3 换为 draft4。以[第四轮收据](../../datasets/evaluation/ct_manuscript_build_20261212_r4.json)为准。正文 9 页，补充 4 页，正文 3 条 Underfull，补充 0 条。引用和证据检查见 [K-Dense 核对记录](KDENSE_REVIEW_20261212.md)。
 
 2026-12-12 修订版使用本机既有便携缓存。默认缓存发生跨盘索引重命名错误，改用同盘缓存后离线编译成功。在仓库根目录运行，复验时将 draft3 改为未用目录名。

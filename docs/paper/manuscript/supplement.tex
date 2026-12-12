@@ -1,6 +1,6 @@
 \input{preamble}
 \title{Supplementary Material: Cross-Map Representation and Generalization of Defensive Openings in Counter-Strike 2}
-\author{Working draft: author details pending}
+\author{Bowen Zhang, Shandong University}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \begin{document}
@@ -197,7 +197,9 @@ The reproducibility guide distinguishes cached-loss replay, frozen-checkpoint in
 
 \pending{REPRO}{Author review remains necessary for permitted redistribution, anonymized review artifacts and access conditions for raw/native/training materials. The local numerical replay and source entry points are prepared; this is not a claim of complete public reproduction.}
 \subsection{Sampling precision}
-The technical-confirmation planning scenario balances six maps with two series per map. Under independent normal within-map log-ratio residuals with SD 0.05, a 12-series design has approximately 93.9\% probability that the nominal 95\% interval half-width is at most 0.05 log units; SD 0.10 requires 24 series for 80\% width assurance under the same model. These are assumption-dependent precision calculations, not tactical-effect power or proof that 12 series suffice for the full study. The new cohort and source checkpoints were locally frozen before archive acquisition; its technical results are reported below. % [claim:C157] [evidence:E127,E129]
+The technical-confirmation planning scenario balances six maps with two series per map. Under independent normal within-map log-ratio residuals with SD 0.05, a 12-series design has approximately 93.9\% probability that the nominal 95\% interval half-width is at most 0.05 log units; SD 0.10 requires 24 series for 80\% width assurance under the same model. These are assumption-dependent precision calculations, not tactical-effect power or proof that 12 series suffice for the full study. The new cohort and source checkpoints were locally frozen before archive acquisition; main-paper Table~IV reports the reconstruction losses. % [claim:C157] [evidence:E127,E129]
+
+Post hoc checks show how the sample affects precision. Anubis contributed 66.2\% of the estimated variance of the equal-map mean log ratio. Omitting one map at a time gave five-map ratios from 1.0090 to 1.0239. Five of 18 team names recurred. Removing all series for one recurring name at a time gave six-map ratios from 1.0060 to 1.0175 in four cases. The fifth, PARIVISION, played in both Dust2 series, so its removal left the six-map estimate undefined. Team names do not identify fixed rosters. These checks do not correct the intervals for dependence. % [claim:C229] [evidence:E130,E131,E155,E156]
 
 \subsection{Research workflow assistance}
 Scientific Agent Skills~\cite{kassis2026skills} informed evidence organization, paired observational comparisons, precision planning and citation checks. The earlier scientific-writing installation was recorded at repository revision \path{593377bb048752abb0152deab9fbb1083a6087df}; current procedural files are recorded separately by content hash, without asserting the same upstream revision for all files. This is workflow assistance, not independent validation of sources, models, or scientific conclusions. % [claim:C107] [evidence:E106,E128]
@@ -215,7 +217,9 @@ Native fields distinguish firing from completed release: in one unmatched T-side
 Pre-round score and CT equipment are known for all 246 windows. Corrective telemetry adapters recover 79 of the 80 originally unavailable May windows, raising complete utility support from 166 to 245. One Inferno window retains unknown HE death-drop semantics at 12, 15, 18 and 20 seconds, with its 10-second count known. All original policies and controls are retained; missing counts are not zero-imputed. The native event-stage audit is described in Supplementary Appendix~D. % [claim:C226] [evidence:E150,E151]
 
 \section{Declarations and Pilot Sources}
-\pending{DECL}{Before submission, supply factual author contributions, applicable participant/consent information for any human evidence actually used, data/code availability, funding/conflicts if applicable, and the venue-required AI assistance disclosure. No approval, consent, authorship, or funding statement is invented here.}
+\textit{Author contributions and assistance.} Bowen Zhang conducted the research and prepared the manuscript with AI assistance in coding, experiment orchestration, literature checks, drafting and numerical verification. Participants supplied the earlier ratings. The author reports that they agreed to use of those ratings in the paper. This statement does not cover release of individual responses or identities.
+
+\pending{DECL}{Author review of contributions, AI disclosure, applicable ethics requirements, funding, conflicts of interest and availability statements remains open.}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

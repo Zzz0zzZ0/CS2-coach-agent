@@ -1519,6 +1519,50 @@
         "verified_by": "",
         "verified_on": ""
       }
+    },
+    {
+      "evidence_id": "E155",
+      "title": "Paired interval verification and post hoc map and team deletion diagnostics",
+      "source_type": "report",
+      "authors": [],
+      "year": 2026,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/Zzz0zzZ0/CS2-coach-agent/blob/main/datasets/evaluation/ct_series_audit_20261212.json"
+      },
+      "locator": "datasets/evaluation/ct_series_audit_20261212.json; sha256=399f2c5edb8ebf69896a88e15c57e7801fb23d421b9e3c531bef9151a7d642a1",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
+    },
+    {
+      "evidence_id": "E156",
+      "title": "Frozen cohort metadata with team names and prelisted alternates",
+      "source_type": "dataset",
+      "authors": [],
+      "year": 2026,
+      "identifiers": {
+        "doi": "",
+        "isbn": "",
+        "pmcid": "",
+        "pmid": "",
+        "url": "https://github.com/Zzz0zzZ0/CS2-coach-agent/blob/main/datasets/selections/ct_independent_cohort.json"
+      },
+      "locator": "datasets/selections/ct_independent_cohort.json; sha256=1d302b576d7f8281aa51ba042de7e596f33df0aebea475e58f444dc26711d549",
+      "confidentiality": "public",
+      "verification": {
+        "source_opened": false,
+        "status": "unverified",
+        "verified_by": "",
+        "verified_on": ""
+      }
     }
   ]
 }

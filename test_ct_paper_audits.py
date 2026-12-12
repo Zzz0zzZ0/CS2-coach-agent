@@ -1,9 +1,26 @@
 """Audit regressions without private Demos, weights, or human response files."""
+import json
+
 import pytest
 
 from scripts import audit_ct_frozen as frozen
 from scripts import audit_ct_secondary as secondary
 from scripts.audit_ct_paper import audit, citation_errors
+
+
+def test_series_intervals_and_missing_map_after_team_deletion():
+    pytest.importorskip("scipy")
+    from scripts.audit_ct_series import ROOT, audit as series_audit
+
+    result = series_audit()
+    saved = json.loads((ROOT / "datasets/evaluation/ct_series_audit_20261212.json").read_bytes())
+    for field in ("pooled_ci", "welch_ci", "ratio", "se", "welch_df"):
+        assert result[field] == pytest.approx(saved[field], abs=1e-10)
+    checks = result["post_hoc"]
+    assert checks["omit_repeated_team"]["PARIVISION"] is None
+    assert checks["repeated_labels"] == saved["post_hoc"]["repeated_labels"]
+    for field in ("variance_shares", "omit_map", "omit_repeated_team"):
+        assert checks[field] == pytest.approx(saved["post_hoc"][field], abs=1e-10)
 
 
 def test_paper_bindings_and_citation_evidence():
