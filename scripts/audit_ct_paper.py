@@ -1,0 +1,94 @@
+"""Read-only manuscript traceability and series-level sensitivity checks."""
+from collections import Counter
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+from statistics import mean
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "docs/paper"
+MS = PAPER / "manuscript"
+
+
+def table(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def audit():
+    claims = table(PAPER / "claims.csv")
+    sources = json.loads((PAPER / "source_manifest.json").read_text(encoding="utf-8"))["sources"]
+    ids = {r["evidence_id"] for r in sources}
+    registry = {r["claim_id"]: r for r in claims}
+    errors, seen, citations = [], [], set()
+    if len(registry) != len(claims) or len(ids) != len(sources):
+        errors.append("duplicate registry key")
+    for file in ("main.tex", "supplement.tex"):
+        tex = (MS / file).read_text(encoding="utf-8")
+        for keys in re.findall(r"\\cite\{([^}]+)\}", tex):
+            citations.update(keys.split(","))
+        for line in tex.splitlines():
+            if "[claim:" not in line:
+                continue
+            prefix, tag = line.split("[claim:", 1)
+            key, refs = tag.strip().rstrip("]").split("] [evidence:")
+            seen.append(key)
+            row = registry.get(key, {})
+            # The historical registry includes the TeX comment delimiter.
+            digest = hashlib.sha256(prefix.strip().encode()).hexdigest()
+            if (file != row.get("section") or digest != row.get("claim_text_sha256")
+                    or set(refs.split(",")) != set(row.get("evidence_ids", "").split(";"))
+                    or not set(refs.split(",")) <= ids):
+                errors.append(key)
+    if Counter(seen) != Counter(registry.keys()):
+        errors.append("claim coverage")
+    bib = re.findall(r"^@\w+\{([^,]+),", (MS / "references.bib").read_text(encoding="utf-8"), re.M)
+    if Counter(bib) != Counter(citations):
+        errors.append("bibliography coverage")
+    pinned = 0
+    for entry in sources:
+        loc = entry["locator"]
+        match = re.search(r"sha256=([0-9a-f]{64})", loc)
+        if match:
+            pinned += 1
+            path = ROOT / loc.split(";")[0]
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != match[1]:
+                errors.append(entry["evidence_id"])
+    rows = table(MS / "figures/independent_confirmation_source_data.csv")
+    dev = {r["series"] for r in table(MS / "figures/series_data.csv") if r["task"] == "G3"}
+    target = {r["series"] for r in rows}
+    if len(dev) != 9 or len(target) != 12 or dev & target:
+        errors.append("series split")
+    maps = Counter(r["map"] for r in rows)
+    if len(maps) != 6 or set(maps.values()) != {2}:
+        errors.append("map counts")
+    for r in rows:
+        ratio = float(r["graph_gru"]) / float(r["mlp_gru"])
+        if not math.isclose(ratio, float(r["graph_MLP_ratio"]), rel_tol=1e-10):
+            errors.append(r["series"])
+        r["log"] = math.log(ratio)
+
+    def estimate(group):
+        return math.exp(mean(r["log"] for r in group))
+
+    # Descriptive only. Each event deletion retains equal weight across maps.
+    events = Counter(r["event_id"] for r in rows)
+    omitted = {}
+    for event in sorted(events):
+        groups = [[r for r in rows if r["event_id"] != event and r["map"] == name] for name in maps]
+        omitted[event] = math.exp(mean(mean(r["log"] for r in g) for g in groups)) if all(groups) else None
+    return dict(errors=errors, claims=len(seen), sources=len(ids), pinned=pinned, references=len(bib),
+                development_series=len(dev), confirmation_series=len(target), overlap=sorted(dev & target),
+                windows=sum(int(r["windows"]) for r in rows), events=events, ratio=estimate(rows),
+                graph_lower=sum(r["log"] < 0 for r in rows), omit_event=omitted,
+                by_map={m: estimate([r for r in rows if r["map"] == m]) for m in maps})
+
+
+if __name__ == "__main__":
+    report = audit()
+    print(json.dumps(report, indent=2))
+    raise SystemExit(bool(report["errors"]))
