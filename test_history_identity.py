@@ -153,3 +153,23 @@ def test_unpinned_mixed_batches_are_not_merged():
     assert not result["retrieval_evidence"]
     assert not any(result["retrieval_trace"]["task_coverage"].values())
     assert "mixed history batches rejected" in result["retrieval_trace"]["warnings"]
+
+
+def test_retries_keep_prior_graph_counts_and_refill_filtered_slots():
+    class Limited(Index):
+        async def retrieve(self, query, **kwargs):
+            return RetrievalResult(query, query, evidence=self.rows[:kwargs["k"]])
+
+    own = "1" * 64
+    other = "2" * 64
+    rows = [hit(f"copy-{i}", match_id="alias", demo_sha256=own) for i in range(8)]
+    rows.extend(hit(f"valid-{i}", match_id="other", demo_sha256=other) for i in range(7))
+    state = {"match": {"match_id": "mine", "demo_sha256": own},
+             "analysis_plan": [{"id": "utility", "query": "Mirage utility"}],
+             "retrieval_retry_tasks": ["utility"],
+             "retrieval_task_results": [{"task_id": "round_flow", "graph_count": 1, "covered": True}],
+             "retrieval_evidence": [hit("earlier", match_id="other", demo_sha256=other).as_dict()]}
+    result = asyncio.run(create_retrieve_node(Limited(rows))(state))
+    assert result["retrieval_trace"]["graph_evidence_count"] == 1
+    assert result["retrieval_trace"]["task_coverage"] == {"round_flow": True, "utility": True}
+    assert len(result["retrieval_evidence"]) == 5

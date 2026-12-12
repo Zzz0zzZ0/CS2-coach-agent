@@ -33,6 +33,10 @@ def create_retrieve_node(kb_client, graph_client=None):
     async def node_retrieve(state: GraphState) -> dict:
         logger.info(">>> 执行图节点: [Retrieve] 并行执行分析任务检索...")
         metadata = state.get("retrieval_metadata", {})
+        identity = current_identity(state.get("match") or {})
+        # An entire map can belong to the upload. Rank a bounded pool, then
+        # apply the per-source budget of four to independent hits only.
+        pool_size = 40 if any(identity) else 4
         plan = state.get("analysis_plan", [])
         retry_tasks = set(state.get("retrieval_retry_tasks", []))
         tasks = [task for task in plan if not retry_tasks or task["id"] in retry_tasks]
@@ -78,8 +82,8 @@ def create_retrieve_node(kb_client, graph_client=None):
                         query,
                         metadata_filter=metadata,
                         query_variants=task.get("query_variants", []),
-                        k=4,
-                        fetch_k=10,
+                        k=pool_size,
+                        fetch_k=max(pool_size, 10),
                     ), ""
                 except Exception as error:
                     logger.error("[Retrieve] Milvus task %s failed: %s", task["id"], error)
@@ -93,7 +97,7 @@ def create_retrieve_node(kb_client, graph_client=None):
                         query,
                         metadata_filter=metadata,
                         task_id=task["id"],
-                        k=4,
+                        k=pool_size,
                         global_search=task["id"] == "map_context",
                     ), ""
                 except Exception as error:
@@ -113,7 +117,6 @@ def create_retrieve_node(kb_client, graph_client=None):
             return task, result, errors, graph_evidence
 
         task_results = await asyncio.gather(*(retrieve_task(task) for task in tasks))
-        identity = current_identity(state.get("match") or {})
 
         candidates = list(state.get("retrieval_evidence", []))
         for _, result, _, graph_hits in task_results:
@@ -144,16 +147,17 @@ def create_retrieve_node(kb_client, graph_client=None):
             if result:
                 kept = [hit for hit in result.evidence if allowed(hit)]
                 removed += len(result.evidence) - len(kept)
-                if len(kept) != len(result.evidence):
+                if len(kept) != len(result.evidence) or (len(kept) > 4 and not result.relation):
                     relation = result.relation
                     if relation:
                         relation = {"status": "unknown", "reason": "source_not_independent", "complete": False}
                         kept = []
-                    result = replace(result, evidence=kept, relation=relation,
-                                     confidence=result.confidence if kept else 0.0)
+                    kept = kept[:4]
+                    confidence = min(1.0, max((_evidence_score(item) for item in kept), default=0.0))
+                    result = replace(result, evidence=kept, relation=relation, confidence=confidence)
             if removed:
                 error = f"{error} excluded {removed} overlapping, incompatible or unidentified sources".strip()
-            filtered.append((task, result, error, hits))
+            filtered.append((task, result, error, hits[:4]))
         task_results = filtered
         evidence_by_key = {
             _evidence_key(item): item
@@ -167,14 +171,12 @@ def create_retrieve_node(kb_client, graph_client=None):
         ]
         warnings = ["mixed history batches rejected"] if conflict else []
 
-        graph_count = 0
         for task, result, error, graph_evidence in task_results:
             if error:
                 warnings.append(f"{task['id']}: {error}")
             milvus_evidence = result.evidence if result else []
             combined_evidence = [*milvus_evidence, *graph_evidence]
             relation = getattr(result, "relation", None)
-            graph_count += len(combined_evidence) if relation else len(graph_evidence)
             for item in combined_evidence:
                 evidence_by_key.setdefault(_evidence_key(item), item)
             required_types = set(task.get("required_tactic_types", []))
@@ -237,7 +239,7 @@ def create_retrieve_node(kb_client, graph_client=None):
                 "dataset_version": batch,
                 "warnings": list(dict.fromkeys(warnings)),
                 "evidence_count": len(evidence),
-                "graph_evidence_count": graph_count,
+                "graph_evidence_count": sum(item.get("graph_count", 0) for item in task_summary),
                 "graph_available": bool(graph_client and graph_client.available()),
                 "global_search_tasks": [
                     item["task_id"] for item in task_summary

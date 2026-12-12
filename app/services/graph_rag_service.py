@@ -283,10 +283,10 @@ class GraphRAGClient:
     def available(self) -> bool:
         return self.db_path.exists()
 
-    def build_from_demo_dir(self, demo_dir: str | Path) -> dict[str, int]:
+    def build_from_demo_dir(self, demo_dir: str | Path, *, recursive=False, on_parsed=None) -> dict[str, int]:
         from app.services.parser_service import TacticalDemoParser
 
-        demo_paths = sorted(Path(demo_dir).glob("*.dem"))
+        demo_paths = sorted(Path(demo_dir).glob("**/*.dem" if recursive else "*.dem"))
         if not demo_paths:
             raise FileNotFoundError(f"No .dem files found in {demo_dir}")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -306,6 +306,8 @@ class GraphRAGClient:
                     logger.warning("Skipping demo without parsed rounds: %s", demo_path)
                     continue
                 parsed["dataset_version"] = batch
+                if on_parsed is not None:
+                    on_parsed(demo_path, parsed)
                 nodes, edges = self._graph_rows(demo_path, parsed)
                 connection.executemany(
                     "INSERT OR REPLACE INTO nodes "

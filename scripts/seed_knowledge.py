@@ -139,15 +139,23 @@ def _round_content(map_name: str, round_data: dict) -> str:
 
 
 def _build_documents(demo_dir: Path) -> list[Document]:
-    documents: list[Document] = []
     demo_paths = sorted(demo_dir.glob("*.dem"))
     if not demo_paths:
         raise FileNotFoundError(f"No .dem files found in {demo_dir}")
 
+    return documents_from_matches(_parse_demos(demo_paths))
+
+
+def _parse_demos(demo_paths):
     for demo_path, digest, batch in indexed_demos(demo_paths):
         parser = TacticalDemoParser(str(demo_path))
         parser.demo_sha256 = digest
-        parsed = parser.parse_to_dict()
+        yield demo_path, digest, batch, parser.parse_to_dict()
+
+
+def documents_from_matches(matches) -> list[Document]:
+    documents: list[Document] = []
+    for demo_path, digest, batch, parsed in matches:
         first_document = len(documents)
         rounds = parsed.get("rounds", []) if parsed else []
         if not rounds:
@@ -251,21 +259,31 @@ def seed_milvus_db(documents: list[Document], *, append: bool = False, collectio
         f"documents={len(documents)} | replace={not append} ==="
     )
     client = MilvusClient(uri=milvus_uri, token=milvus_token)
-    if collection_name != COLLECTION_NAME and client.has_collection(collection_name):
+    exists = client.has_collection(collection_name)
+    if collection_name == COLLECTION_NAME and (settings.MILVUS_COLLECTION != COLLECTION_NAME or
+                                                settings.HISTORY_DATASET_VERSION):
+        raise ValueError("A versioned history is configured. Use a fresh staging collection.")
+    if collection_name != COLLECTION_NAME and exists:
         raise ValueError("Staging collection already exists; choose a fresh name")
     embeddings = get_embeddings()
-    if append and client.has_collection(collection_name):
+    if append and exists:
         fields = client.describe_collection(collection_name).get("fields", [])
         field_names = {field.get("name") for field in fields}
         if not set(SOURCE_FIELDS).issubset(field_names):
             raise RuntimeError("Build a new staging collection with source identity fields before appending")
         if "sparse" not in field_names:
             raise RuntimeError("现有集合不支持 BM25，请先用默认的 make seed 重建，不能对旧 dense 集合 append。")
-    elif client.has_collection(collection_name):
-        client.drop_collection(collection_name)
 
-    vectors = embeddings.embed_documents([document.page_content for document in documents])
-    if not append or not client.has_collection(collection_name):
+    vectors = []
+    for offset in range(0, len(documents), 32):
+        chunk = documents[offset:offset + 32]
+        vectors.extend(embeddings.embed_documents([doc.page_content for doc in chunk]))
+    if not vectors or len(vectors) != len(documents):
+        raise ValueError("Embedding count mismatch")
+    if exists and not append:
+        # Only the legacy, unpinned default can be replaced by the original seed command.
+        client.drop_collection(collection_name)
+    if not append or not exists:
         schema = client.create_schema(auto_id=True, enable_dynamic_field=False)
         schema.add_field(field_name="pk", datatype=DataType.INT64, is_primary=True, auto_id=True)
         for field in SOURCE_FIELDS:
@@ -318,7 +336,8 @@ def seed_milvus_db(documents: list[Document], *, append: bool = False, collectio
                 "vector": vector,
             }
         )
-    client.insert(collection_name, rows)
+    for offset in range(0, len(rows), 128):
+        client.insert(collection_name, rows[offset:offset + 128])
     client.flush(collection_name)
     client.load_collection(collection_name)
     print(f"✅ 已写入 {len(documents)} 条结构化 Demo 证据到 '{collection_name}'。")

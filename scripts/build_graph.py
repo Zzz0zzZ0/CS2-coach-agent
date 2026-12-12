@@ -18,6 +18,8 @@ def main() -> None:
     parser.add_argument("--demo-dir", type=Path, default=Path(settings.DEMO_DOWNLOAD_DIR))
     parser.add_argument("--db-path", type=Path, default=Path(settings.GRAPH_DB_PATH))
     args = parser.parse_args()
+    if settings.HISTORY_DATASET_VERSION and args.db_path.resolve() == Path(settings.GRAPH_DB_PATH).resolve():
+        parser.error("The active graph is pinned. Build into a fresh --db-path.")
     client = GraphRAGClient(args.db_path)
     result = client.build_from_demo_dir(args.demo_dir)
     print(f"GraphRAG built: {result}")

@@ -319,7 +319,7 @@ class KnowledgeBaseClient:
                     candidate["rank_score"] = max(candidate["rank_score"], rank_score)
                     candidate["lexical_score"] = max(candidate["lexical_score"], lexical_score)
 
-        await collect(variants, min(fetch_k, 20))
+        await collect(variants, min(fetch_k, 40))
         initial_count = len(candidates)
         top_score = max((item["rank_score"] for item in candidates.values()), default=0.0)
         top_lexical = max((item["lexical_score"] for item in candidates.values()), default=0.0)
