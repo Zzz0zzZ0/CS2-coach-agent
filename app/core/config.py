@@ -45,6 +45,8 @@ class Settings:
     MAX_DEMO_BYTES: int = int(os.getenv("MAX_DEMO_BYTES", "1073741824"))
     DEMO_DOWNLOAD_DIR: str = os.getenv("DEMO_DOWNLOAD_DIR", "data/demos")
     ANALYSIS_RUN_DB: str = os.getenv("ANALYSIS_RUN_DB", "data/runtime/analysis_runs.sqlite")
+    CT_OPENINGS_ENABLED: bool = os.getenv("CT_OPENINGS_ENABLED", "0") == "1"
+    CT_OPENINGS_DB: str = os.getenv("CT_OPENINGS_DB", "")
     GRAPH_DB_PATH: str = os.getenv("GRAPH_DB_PATH", "data/graph/cs2_graph.sqlite")
     
     # 应用配置

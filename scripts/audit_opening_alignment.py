@@ -7,17 +7,11 @@ import math
 from pathlib import Path
 
 from app.services.metrics_service import _side
+from app.services.opening_observation import team_slug
 from app.services.round_windows import PARSER_VERSION
 from scripts.capture_opening_checks import BASELINE, baseline, series_id, sha256
 
-# These aliases are accepted only after the actual lineups match by Steam ID and side.
-ALIASES = {"team falcons": "falcons", "pvision": "parivision", "navi": "natus-vincere"}
 TABLES = ("maps", "rounds", "round_slots", "positions", "events")
-
-
-def team_slug(name):
-    key = (name or "").strip().casefold()
-    return ALIASES.get(key, key)
 
 
 def align_round(meta, observed, record, slots, positions, events):

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from app.services.opening_timing_service import CLOCK_PROPERTIES, audit_opening_timing
+from app.services.opening_observation import observe_windows
 from app.services.parser_service import TacticalDemoParser
 from app.services.round_windows import PARSER_VERSION
 
@@ -29,42 +29,7 @@ def capture(path, expected):
     if header["map_name"] != expected["map"] or len(ends) != int(expected["rounds"]):
         raise ValueError(f"Map or round count changed: {path.name}")
     roster = loaded.parse_round_rosters(ends, start_tick=start)
-    windows, ticks = [], set()
-    for number, end in enumerate(ends["tick"], 1):
-        freeze = roster[number]["freeze_end_tick"]
-        reason = None
-        if freeze is None or roster[number]["window_status"] != "complete":
-            reason = "uncertain_boundary"
-        elif end < freeze + 15 * 64:
-            reason = "early_end"
-        else:
-            ticks.update(freeze + i * 64 for i in range(16))
-        windows.append(dict(round_number=number, side="CT", freeze_end_tick=freeze, end=int(end),
-                            reason=reason, status="excluded" if reason else "ok"))
-    if not ticks:
-        raise ValueError(f"No observable windows: {path.name}")
-    columns = ["team_name", "team_clan_name", "health", "current_equip_value", "last_place_name", "X", "Y", "Z"]
-    frame = loaded.parser.parse_ticks(columns + CLOCK_PROPERTIES, ticks=sorted(ticks))
-    clock = audit_opening_timing(windows, frame, through_second=15)
-    deaths = loaded._parse_event("player_death")
-    if not {"tick", "user_steamid"}.issubset(deaths):
-        raise ValueError(f"No death evidence: {path.name}")
-
-    def snapshot(tick):
-        data = frame[frame.tick == tick][["steamid", *columns]].copy()
-        data["steamid"] = data["steamid"].astype(str)
-        # Preserve the original binary values through Python's round-trip JSON encoder.
-        return data.astype(object).where(data.notna(), None).to_dict(orient="records")
-
-    for row, timing in zip(windows, clock["rounds"], strict=True):
-        row["clock"] = timing
-        if row["status"] == "ok":
-            freeze = row["freeze_end_tick"]
-            row["start_players"] = snapshot(freeze)
-            row["players"] = snapshot(freeze + 15 * 64)
-            early = deaths[deaths.tick.between(freeze, freeze + 15 * 64)]
-            row["deaths"] = sorted((int(tick) - freeze, str(sid))
-                                   for tick, sid in zip(early.tick, early.user_steamid))
+    windows = observe_windows(loaded, ends["tick"], roster)
     return dict(version="opening-capture-v2", parser_version=PARSER_VERSION, demo_sha256=digest,
                 map_name=header["map_name"], match_id=series_id(path.name), patch=header.get("patch_version"),
                 rounds=windows)

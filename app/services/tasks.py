@@ -10,6 +10,8 @@ from app.domain.match_models import MatchWebhookPayload, validate_rounds
 from app.core.providers import get_graph_client, get_llm, get_kb_client
 from app.core.config import settings
 from app.services.analysis_pipeline import AnalysisPipeline
+from app.services.opening_comparison import RULES
+from app.services.opening_observation import current_snapshot
 from app.services.parser_service import TacticalDemoParser
 from app.services.analysis_runs import AnalysisRunStore, RunAlreadyStarted
 
@@ -174,6 +176,12 @@ def _parse_owned_demo(self, store, file_path_str, original_filename, is_high_qua
         if not dem_dict or not dem_dict.get("rounds"):
             raise ValueError("解析上传的 Demo 失败或其为空！")
             
+        optional = {}
+        if settings.CT_OPENINGS_ENABLED and dem_dict.get("map_name") in RULES:
+            try:
+                optional["ct_openings"] = current_snapshot(parser, dem_dict, original_filename)
+            except Exception:
+                logger.warning("Opening observations unavailable for this Demo", exc_info=True)
         store.event(self.request.id, {"node": "Parse", "status": "completed", "attempt": 1,
             "at": time.time(), "duration_ms": round((time.monotonic()-started)*1000, 2),
             "details": {"rounds": len(dem_dict["rounds"]), "demo_sha256": demo_sha256}})
@@ -183,6 +191,7 @@ def _parse_owned_demo(self, store, file_path_str, original_filename, is_high_qua
             map_name=dem_dict.get("map_name", "unknown"),
             rounds=dem_dict.get("rounds", []),
             extra_data={
+                **optional,
                 "demo_sha256": demo_sha256,
                 "parser_version": dem_dict.get("parser_version", "unversioned"),
                 "source": "direct_upload", 

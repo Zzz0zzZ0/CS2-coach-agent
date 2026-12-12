@@ -36,3 +36,20 @@ python -X utf8 -m scripts.audit_opening_alignment --data output/stier_v1 --captu
 - 解冻时核对 CT 五人的 current_equip_value 和装备槽位。每局五人之和除以 5 与 ct_eq 完全一致。第 15 秒独立检查，不要求第 20 秒。按每秒 64 tick 采样，从第 0 秒至第 15 秒校验引擎经过时间、回合起点、回合编号、热身和暂停计数。容许原有时钟误差 1 tick。只证明被采样的引擎时钟一致性。
 - 将前 15 秒死亡事件按受害者 ID 和相对 tick 逐条比对。CT 存活要求健康值大于零、无对应死亡且位置表 alive 一致。存活 CT 的原生地点和 XYZ 坐标必须逐值相等。未引入包点变量。旧修订表标注 unresolved 的 198 行不得进入依赖包点的统计。
 - 2026-12-12 核对的 Mirage 5 场 95 局、Inferno 6 场 132 局全部对齐。人均装备低于 4,000 分别排除 27、45 局，保留 68、87 局。每局保留纳入标记、原因、时点和存活 CT 地点。仅覆盖这 11 个地图实例。未对其余地图实例、其他补丁或旧实验推论作验证。年份和赛事名不足以确定比赛先后，不能据此提供近期队伍预测。
+
+## 本地只读索引与降级
+
+从新的逐局清单构建。构建会校验清单摘要，按地图写入切片和内容哈希，重算 204 组统计并逐一对照明细。新进程测试含 Python 启动及退出，未清理系统文件缓存。重复查询测试只测本地查询函数，内存取构建进程 RSS 采样值。下面各输出路径复跑时更换。
+
+```powershell
+python -X utf8 -m scripts.build_opening_index output/product_v2/D1/align3 output/product_v2/D3/index2
+$names = (Import-Csv docs/product_v2/baseline_20261212.csv | Where-Object { $_.map -in 'de_inferno','de_mirage' }).file
+$files = (Get-ChildItem output/tagnet -Recurse -Filter '*.dem' | Where-Object { $_.Name -in $names }).FullName
+python -X utf8 -m scripts.check_opening_tasks output/product_v2/D1/align3 output/product_v2/D3/index2/openings.sqlite output/product_v2/D3/offline2 @files
+```
+
+本地试用时仅在隔离 API 和 Worker 环境设置 `CT_OPENINGS_ENABLED=1`。API 的 `CT_OPENINGS_DB` 指向索引绝对路径。默认开关关闭。回退时关闭开关并重新启动隔离进程即可，保留已有任务与索引。开关开启后，新上传的支持地图在清理录像前保存本场采样。旧任务不自动重算。无法采样时保留通用复盘。未配置、缺失、读不出、内容校验失败或无法排除本场时只提供本场。切片哈希用于检测变更，不证明外部数据可信，仅加载自己生成的本地索引。
+
+- `GET /api/tasks/{task_id}/ct-openings` 返回可选 CT 队伍和地图条件。仅限成功的本地 Demo 任务，先核对已存输入哈希。
+- 加 `?team=mouz` 获取本场、同队和其他队数据。明细包含比赛、地图、局号、原始 tick、存活人数、地点和命中项。加 `&condition=Banana` 只筛明细，保留统计分母。支持条件依地图而定。
+- 采样点固定解冻后 15 秒。按比赛号和内容哈希排除当前比赛。无法从文件名提取比赛号时，仅在索引中有相同内容且能确定系列时使用库。时间不可核实的库使用 `undated_library`，不能解读为赛前信息或预测。
