@@ -8,6 +8,10 @@
 
 ## 本次核查
 
+2026-12-12 已从第六轮工作稿整理[两页中文摘要](meeting/brief.md)及[八页汇报提纲](meeting/talk.md)。本机 `output/tagnet/导师交流/对外交流` 存放摘要和汇报，`个人准备` 单独存放一页请教清单和三页自测题。Word 和 PowerPoint 导出 PDF 后检查了分页、表格和图示。8 页讲者备注均包含讲解提示和来源。运行 `python -X utf8 -m scripts.audit_ct_paper` 返回零错误。尚未联系老师、开展评审或新增评分。下一步由作者先练习解释损失比、共同接受子集和检索首位变化率，再决定是否约谈。
+
+### 第六轮记录
+
 2026-12-12 第六轮按[作者确认](AUTHOR_REVIEW.md)在附录 E 写入无外部资助、无相关利益冲突。见[构建收据](../../datasets/evaluation/ct_manuscript_build_20261212_r6.json)。本机 draft6 沿用第五轮主稿，使用 Tectonic 离线重编补充材料，前 3 页渲染逐像素一致，第 4 页声明已放大核看。运行 `python -X utf8 -m scripts.audit_ct_paper` 无错误。后续保留作者科学核读、AI 披露核定和材料访问范围检查。
 
 ### 第五轮记录
