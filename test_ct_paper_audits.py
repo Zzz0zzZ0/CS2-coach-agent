@@ -24,7 +24,14 @@ def test_series_intervals_and_missing_map_after_team_deletion():
 
 
 def test_paper_bindings_and_citation_evidence():
-    assert audit()["errors"] == []
+    report = audit()
+    assert report["errors"] == []
+    dev = report["development"]
+    assert dev["equipment_largest"] == dev["fits"] == 18
+    assert [round(v * 100, 2) for v in dev["equipment_range"]] == [63.95, 68.41]
+    assert round(dev["equipment_mean"] * 100, 2) == 66.55
+    assert dev["parameters"]["graph_gru"] == 161685
+    assert dev["parameters"]["mlp_gru"] == 138957
     bib = "% [source:E1]\n@article{one,\n}\n% [source:E2]\n@article{two,\n}"
     tex = {"main.tex": r"\cite{one,two} % [claim:C1] [evidence:E1]"}
     sources = [{"identifiers": {"doi": d}} for d in ("10.1234/A", "10.1234/a", "", "")]

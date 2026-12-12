@@ -41,6 +41,34 @@ def citation_errors(bib, manuscripts, sources):
     return errors
 
 
+def development_checks():
+    """Describe the complete development grid without treating fits as independent."""
+    root = ROOT / "datasets/evaluation"
+    runs = json.loads((root / "ct_reconstruction_development_report.json").read_bytes())["model_selection"]
+    folds = {r["fold"] for r in runs}
+    params = {}
+    for row in runs:
+        key, n = row["condition"], row["parameter_count"]
+        if params.setdefault(key, n) != n:
+            raise ValueError(f"parameter count varies for {key}")
+    seeds = (0, 1, 42)
+    g4 = {f for f in folds if f.startswith("G4__")}
+    if (len(folds), len(g4), len(params)) != (15, 6, 6) or Counter(
+            (r["fold"], r["condition"], r["seed"]) for r in runs
+    ) != Counter((f, k, s) for f in folds for k in params for s in seeds):
+        raise ValueError("incomplete model grid")
+    models = json.loads((root / "ct_context_dominance_report.json").read_bytes())["models"]
+    rows = [r for r in models if r["task"] == "G4" and r["variant"] == "graph_gru+context"]
+    if Counter((r["fold"], r["seed"]) for r in rows) != Counter((f, s) for f in g4 for s in seeds):
+        raise ValueError("incomplete centroid grid")
+    shares = [r["centroid_separation_shares"] for r in rows]
+    values = [r["equipment"] for r in shares]
+    return dict(parameters=params, equipment_range=[min(values), max(values)],
+                equipment_mean=mean(values), fits=len(rows),
+                equipment_largest=sum(v > max(r["score"], r["utility"], r["state"])
+                                      for v, r in zip(values, shares)))
+
+
 def audit():
     claims = table(PAPER / "claims.csv")
     sources = json.loads((PAPER / "source_manifest.json").read_text(encoding="utf-8"))["sources"]
@@ -106,7 +134,8 @@ def audit():
     for event in sorted(events):
         groups = [[r for r in rows if r["event_id"] != event and r["map"] == name] for name in maps]
         omitted[event] = math.exp(mean(mean(r["log"] for r in g) for g in groups)) if all(groups) else None
-    return dict(errors=errors, claims=len(seen), sources=len(ids), pinned=pinned, references=len(bib),
+    return dict(errors=errors, development=development_checks(),
+                claims=len(seen), sources=len(ids), pinned=pinned, references=len(bib),
                 development_series=len(dev), confirmation_series=len(target), overlap=sorted(dev & target),
                 windows=sum(int(r["windows"]) for r in rows), events=events, ratio=estimate(rows),
                 graph_lower=sum(r["log"] < 0 for r in rows), omit_event=omitted,
