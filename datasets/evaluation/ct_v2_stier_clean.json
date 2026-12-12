@@ -1,0 +1,79 @@
+{
+  "stage": "V2 S-Tier development intake only. Never use as independent evidence.",
+  "protocol_sha256": "612a22af720f3b80fa6df53808df6efda7f3ef2b69b3e0dcb9226d7c39f6f444",
+  "seconds": [
+    10,
+    15,
+    20
+  ],
+  "maps": 1421,
+  "series": 751,
+  "events": 24,
+  "eligible_before_alignment": 30425,
+  "windows": 30394,
+  "exclusions": {
+    "other_year": 3398,
+    "other_map": 284,
+    "old_or_alias_pair": 3,
+    "unreliable_map": 15,
+    "short_or_ct_count_rounds": 132,
+    "roster_or_frame": 31,
+    "no_live_or_revived": 0
+  },
+  "any_dead": 6072,
+  "unknown_live_places": 0,
+  "folds": {
+    "G4__de_ancient": {
+      "train": 14113,
+      "validation": 3314,
+      "test": 6256
+    },
+    "G4__de_anubis": {
+      "train": 15175,
+      "validation": 3974,
+      "test": 5134
+    },
+    "G4__de_dust2": {
+      "train": 18349,
+      "validation": 5395,
+      "test": 2873
+    },
+    "G4__de_inferno": {
+      "train": 16896,
+      "validation": 4133,
+      "test": 4282
+    },
+    "G4__de_mirage": {
+      "train": 14502,
+      "validation": 3422,
+      "test": 5579
+    },
+    "G4__de_nuke": {
+      "train": 13327,
+      "validation": 3315,
+      "test": 6270
+    }
+  },
+  "files": {
+    "features.npz": "bac3642b6f7f551491e6b911256c2e8c904e340173c23fbb5e58f81b0653d76e",
+    "index.csv": "9c245ed94bf614e0e73cdf3db140cc9ded3bb0c186630f1d11d2d093733d87fa",
+    "folds.json": "0471520b28e0a1006afb2add60253284f15fb39e93c68a1e29d40e7f8290e4ec"
+  },
+  "prohibited_field_injection": "identical cohort and downstream metadata",
+  "site_audit": {
+    "rounds": 110602,
+    "joined": 60200,
+    "in_round_ab": 57791,
+    "original_vs_event": {
+      "bombsite_a": {
+        "A": 110,
+        "B": 26
+      },
+      "bombsite_b": {
+        "A": 29599,
+        "B": 28056
+      }
+    },
+    "note": "Disagreement only. Neither field is ground truth or used in model inputs."
+  }
+}

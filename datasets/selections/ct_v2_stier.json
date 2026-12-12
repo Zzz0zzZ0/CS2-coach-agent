@@ -1,0 +1,52 @@
+{
+  "stage": "V2 S-Tier development intake only. Never use as independent evidence.",
+  "split": "Exclude all series with the target map among eligible windows. Within the remaining source, validation uses every fifth sorted event starting with the first. All windows are development only.",
+  "alias": "Exclude both team orders of FURIA vs Falcons conservatively for the unresolved V1 local identifier.",
+  "prohibited": ["bomb_site", "bomb_plant", "prev_round_attack_site", "winner_team", "winner_side", "reason"],
+  "source": "https://github.com/weyoung-open-lab/cs2-s-tier-demos/releases/tag/clean-v1",
+  "years": [
+    2023,
+    2024
+  ],
+  "maps": [
+    "de_ancient",
+    "de_anubis",
+    "de_dust2",
+    "de_inferno",
+    "de_mirage",
+    "de_nuke"
+  ],
+  "seconds": [
+    10,
+    15,
+    20
+  ],
+  "filters": "Six maps, legal unambiguous series maps, exclude all V1 series. Five CT slots, 20s in round, exact stable CT roster, finite live XYZ, known alive, no resurrection. Keep deaths and mask unknown places.",
+  "excluded_series_sources": {
+    "docs/paper/manuscript/figures/series_data.csv": "af075473e7c7f4cb5347fc816f690b1c9463b8d07f465e1949e744ce5344c7a8",
+    "docs/paper/manuscript/figures/independent_confirmation_source_data.csv": "0a5db9d4278438c941b9025b020040ce80b461ed09b3ff51afd26d91469c3528"
+  },
+  "clean": {
+    "maps.parquet": "5d822d1da38ff3b8aa7a9aef58fc0ca2c15092ea89301b048f34fb6ca3a70bb3",
+    "rounds.parquet": "828d61dd215040ed67e2018dda0b58e80ba16cdf9f80b9498ebe1eb0e3c0d184",
+    "positions.parquet": "37772234676352698122df297b399a48c52acfc6bccb330b9e9ddfd097d488de",
+    "round_slots.parquet": "636e7176e981c9908eb1fd6ff6ceea6567592fe18887a1ec8fbe61e752a6865b",
+    "round_bomb.parquet": "ffb63d54b5b52cbf0e62727a3c09ed3ad5ec635077afaff9314ee8be7cbc398d"
+  },
+  "pilot": {
+    "release": "raw-member-a",
+    "meta": "member-a_000_meta.tar",
+    "meta_sha256": "aec33665b97481fb2501843a6c9868f0b1295d6a759d496fb77ef45c815664bd",
+    "asset": "member-a_001_E01-E04.tar",
+    "prefix_bytes": 33554432,
+    "map_uid": "2367122_de_mirage",
+    "seconds": [
+      10,
+      12,
+      15,
+      18,
+      20
+    ],
+    "clock": "Nominal 64 Hz only. No game clock or airborne flag. Not eligible for frozen V1 evaluation."
+  }
+}

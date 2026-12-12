@@ -1,0 +1,16 @@
+{
+  "scope": "Untrained A1 CPU forward only. No selection or performance claim.",
+  "protocol_sha256": "612a22af720f3b80fa6df53808df6efda7f3ef2b69b3e0dcb9226d7c39f6f444",
+  "map_uid": "2367122_de_mirage",
+  "windows": 21,
+  "matched_rows": 315,
+  "tick_sha256": "24b07e1c85fd4cfbc895bb47da563f0abef6cca7e17e9c6527da4df117c12290",
+  "archive_prefix_sha256": "8a5cab579aad81731228abb3dbe7ec53dd310f63e4ce9216c779aef8d79fffb3",
+  "features_sha256": "fead74fa5f4e648676b57aaf7d1acb4a33556dac8223a7363a766446e1d662c1",
+  "clock": "Nominal 64 Hz only. No game clock or airborne flag. Not eligible for frozen V1 evaluation.",
+  "ground_known": 0,
+  "model_forward": [
+    "graph_gru_count",
+    "mlp_gru_count"
+  ]
+}
