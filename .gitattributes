@@ -1,5 +1,6 @@
 # Frozen CT receipts hash exact bytes; avoid platform newline conversion of their inputs.
 scripts/run_ct_v2_counts.py -text
+scripts/run_ct_v2_scale.py -text
 scripts/run_ct_v2_team.py -text
 scripts/run_ct_v2_attention.py -text
 datasets/selections/ct_v2_*.json -text

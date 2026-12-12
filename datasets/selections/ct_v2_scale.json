@@ -1,0 +1,18 @@
+{
+  "role": "Exploratory S-Tier development only, no independent inference. Not comparable to five-frame losses.",
+  "source_sha256": "8a9a396dbe610ac3909bdf240358a09698945f0a79542858194c0d83d4d57622",
+  "seconds": [10, 15, 20],
+  "families": ["graph", "mlp"],
+  "percent": [5, 10, 25, 50, 100],
+  "seeds": [0, 1, 42],
+  "sampling": "Order source training series by SHA256 of fold:seed:series. Take ceiling of each percentage in complete series. Same ordering and epoch shuffles for paired families. Fixed source validation and target-map development queries.",
+  "features": "Five region indicators and alive bit, validity masks, Euclidean distance / 5000, A1 absent fraction before GRU. No identities, absolute coordinates, outcomes or plant fields.",
+  "loss": "Mean of survival BCE over all slots, live known region CE, live unordered pair distance MSE. Joint minimum over 120 whole-window permutations. Empty masks contribute zero.",
+  "selection": "Earliest lowest equal-series source validation loss. Report graph minus MLP by averaging windows within series, series within map, then seeds and maps equally. Retain all fits. Fixed epochs imply variable update counts.",
+  "batch": 128,
+  "epochs": 100,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "clip": 5,
+  "pilot": "First fold full source, seed 0, 3 epochs per family. No target evaluation. Fresh formal initialization."
+}

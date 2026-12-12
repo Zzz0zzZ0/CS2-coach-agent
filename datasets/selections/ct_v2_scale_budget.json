@@ -1,0 +1,43 @@
+{
+  "pilot_config": {
+    "pilot": true,
+    "plan": "95f00dacad39633604552e775c437945bf23bfcda2f6580fb55068dd331b5fdd",
+    "code": "20f2dc5f65ce10dafa884b4690abd62bba1f7476c8436a16e51a848418a2a52e",
+    "base": "26a781d0454515fff935583caee647a5366cfc9f0c074e603a52fcf9360f4c86",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu130",
+    "numpy": "2.3.5"
+  },
+  "pilot_results": {
+    "G4__de_ancient_100_0_graph": {
+      "train_windows": 14113,
+      "train_series": 371,
+      "epoch": 3,
+      "validation": 0.08776868821845507,
+      "parameters": 108348,
+      "checkpoint": "253a20d95130bfe6ec926bd2123bb6fa109f097e29fe72190660b67bace76424",
+      "seconds": 4.046529300001566,
+      "reserved_mib": 80.0,
+      "ram_mib": 1607.33203125
+    },
+    "G4__de_ancient_100_0_mlp": {
+      "train_windows": 14113,
+      "train_series": 371,
+      "epoch": 3,
+      "validation": 0.08454039907397463,
+      "parameters": 68856,
+      "checkpoint": "9cc3a8cc81b3a469964f25b3f28276b286764eb218720e069c609d85201498a2",
+      "seconds": 3.8292991999915102,
+      "reserved_mib": 772.0,
+      "ram_mib": 1608.30859375
+    }
+  },
+  "pilot_disk_bytes": 740451,
+  "planned": 180,
+  "estimate_hours": [
+    2,
+    5
+  ],
+  "max_seconds": 43200,
+  "limits": "Local only. 35% VRAM ceiling. Stop below 1 GiB free RAM or 2 GiB disk. Resume every 5 epochs. No paid cloud."
+}
