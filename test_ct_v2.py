@@ -26,6 +26,31 @@ def test_equal_maps_and_missing_probe_stratum():
     assert strata["any_dead"]["metrics"] is None and strata["all_alive"]["windows"] == 3
 
 
+@pytest.mark.parametrize("variant", ["a1"])
+def test_development_receipt(variant):
+    from scripts.summarize_ct_v2_counts import paired_summary, probe_strata, digest
+    d = read(f"datasets/evaluation/ct_v2_{variant}.json")
+    assert d["protocol_sha256"] == digest(f"datasets/selections/ct_v2_{variant}.json")
+    assert d["probe_sha256"] == digest("datasets/selections/ct_v2_a1_probe.json")
+    assert len(d["pairs"]) == 36 and d["exact_replays"] == 72
+    assert len({(r["fold"], r["family"], r["seed"]) for r in d["pairs"]}) == 36
+    assert max(r["init_diff"] for r in d["pairs"]) <= 1e-6
+    for family in MODELS:
+        rows = [r for r in d["series"] if r["family"] == family]
+        assert len(rows) == 22 * 3
+        for seed in SEEDS:
+            assert sum(r["windows"] for r in rows if r["seed"] == seed) == 465
+        summary = d["summary"][family]
+        for metric, values in paired_summary(rows, variant).items():
+            assert summary[metric] == values
+        assert summary["probe_strata"] == probe_strata(rows, variant)
+        assert sum(s["windows"] for s in summary["probe_strata"].values()) == 465
+        for r in rows:
+            for name in ("a0", variant):
+                a = r[name]
+                assert abs(a["survival"] + a["other_six"] - a["total"]) < 1e-7
+
+
 def test_grid_rejects_missing_and_duplicate_seed():
     rows = [dict(series="s", condition=c, seed=k) for c in MODELS for k in SEEDS]
     verify_grid(rows, ["s"])
@@ -65,14 +90,18 @@ def test_absent_stratum_and_mass_balance():
 
 
 @pytest.mark.parametrize("family", ["mlp_gru", "graph_gru"])
-def test_count_signal_contract(family):
+@pytest.mark.parametrize("variant", ["count", "team"])
+def test_aggregation_contract(family, variant):
     torch = pytest.importorskip("torch")
     from scripts.run_ct_v2_counts import CountModel, v1
+    from scripts.run_ct_v2_team import TeamModel
 
     torch.manual_seed(42)
     base = v1.ReconstructionModel(family)
     torch.manual_seed(42)
-    model = CountModel(family + "_count")
+    model = (CountModel if variant == "count" else TeamModel)(family + "_" + variant)
+    delta = sum(p.numel() for p in model.parameters()) - sum(p.numel() for p in base.parameters())
+    assert delta == (64 if variant == "count" else 4160)
     alive = torch.ones(2, 5, 5, dtype=torch.bool)
     alive[0, 2:, 0] = False
     pairs = alive[..., None] & alive[..., None, :] & ~torch.eye(5, dtype=torch.bool)
@@ -83,13 +112,25 @@ def test_count_signal_contract(family):
     current, _ = model.encode(batch)
     torch.testing.assert_close(current, z, atol=0, rtol=0)
     current.square().sum().backward()
-    grad = model.count_direction.grad
+    grad = model.count_direction.grad if variant == "count" else model.team_projection.grad
     assert torch.isfinite(grad).all() and grad.norm() > 0
+    if variant == "team":
+        with torch.no_grad():
+            model.team_projection.add_(grad, alpha=-.01)
+        model.zero_grad()
+        model.encode(batch)[0].square().sum().backward()
+        grad = model.team_initial.grad
+        assert torch.isfinite(grad).all() and grad.norm() > 0
     with torch.no_grad():
-        model.count_direction.fill_(0.5)
+        if variant == "count":
+            model.count_direction.fill_(0.5)
         new, states = model.encode(batch)
-        torch.testing.assert_close(states[:, :2], old[:, :2])
-        torch.testing.assert_close(new[1], z[1])
+        if variant == "count":
+            torch.testing.assert_close(states[:, :2], old[:, :2])
+            torch.testing.assert_close(new[1], z[1])
+        changed = batch["nodes"].clone()
+        changed[:, 2:] += 1.
+        torch.testing.assert_close(model.encode(dict(batch, nodes=changed))[1][:, :2], states[:, :2])
         assert not torch.allclose(new[0], z[0])
         p = [4, 1, 3, 0, 2]
         perm = {k: v[:, :, p][:, :, :, p] if k in ("edges", "pair_mask") else v[:, :, p]
