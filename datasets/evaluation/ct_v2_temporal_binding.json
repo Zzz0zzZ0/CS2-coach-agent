@@ -1,0 +1,1464 @@
+{
+  "protocol": "3aee33aa4b06a93a4918caf86c38835848c664cd8ec841c9f7bff320cdfedb44",
+  "archive": "ab4570ee86df63f8aee08bbda1869a2db16d7563046a72a0a87a23011421ef13",
+  "weights": [
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_0_graph/timed.pt",
+      "sha256": "50a84fc3bdd54066efa2866c9c432de9f3c67c942ba0dabc630feed770b3a2ae"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_0_wide/timed.pt",
+      "sha256": "668a5862f1ae5f226dd0876ede4e9d8a06f19c8dc1988ad906edbbb8d2527976"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_0_graph/fixed.pt",
+      "sha256": "ae33cb22cc2de31698c4f59d7c0c4166fb092a27fa0799f757321b9853914a34"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_0_mlp/fixed.pt",
+      "sha256": "e7631ee62bd2744a55f1d02fecca7daef9a416bc513c33095846825c49336813"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_0_wide/fixed.pt",
+      "sha256": "3c7ad03e76d90aab6880f4cdc15243dcb93519b1af6e7ffc1756dbd7844aebaf"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_0_0_graph_0.pt",
+      "sha256": "87be2f774bccabeb69c4a6478042476c9ddc79c23c7c763df9bb5393595cfe51"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_0_0_mlp_0.pt",
+      "sha256": "a1244b0570a042a5918e497cb34dac44920a6f39d7e680f4b6fb5a0db4de1871"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_0_0_wide_0.pt",
+      "sha256": "c8ee9a9a838cb87bbf9ef57af1ceac0d2d4c58d82f81928e3dcdbed353cbad68"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_0_0_a4_0.pt",
+      "sha256": "16035d26e78d8ef2913b4ca49c0212cc2cc56cf2e35ec6c73f84e4042af52624"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_1_graph/timed.pt",
+      "sha256": "764bc02911b379a7d7a404b134c899d6009c2754fa9bbedbd778623b9f6fbe81"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_1_wide/timed.pt",
+      "sha256": "999f1524df34c799dbd567bbd2ca92ea8de0388751e6cf46944411d3ec0b5cd6"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_1_graph/fixed.pt",
+      "sha256": "93e5f639926956621304206854d88770502a08142014208088e52ad4f109de24"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_1_mlp/fixed.pt",
+      "sha256": "12d6032788a32a9643bd1916171028bf513a280108eed011e5a84cfa7fc375eb"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_1_wide/fixed.pt",
+      "sha256": "51323237e03738144045bfdb8829a93ad70031757baf9b1af668097e18d833f1"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_0_1_graph_0.pt",
+      "sha256": "86f8f3d9836fb0a40fdcac68fda032c37bd1b168a5a65559a3faab993bb89a13"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_0_1_mlp_0.pt",
+      "sha256": "98b3e85c7a6aeb455f8a85a1251a45c9e046ed776a1c7f5796a737e7c2718345"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_0_1_wide_0.pt",
+      "sha256": "980351752bfbb1e804edfd311a1f2b06cb2771808b5cdc0c7c85329930bca707"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_0_1_a4_0.pt",
+      "sha256": "46957f95c6111dda629b3993df0ea84c834c604cc96eaba489da126b594b0e8a"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_42_graph/timed.pt",
+      "sha256": "d6eaef95359c153d05396d0c702b83d211334b23569d7e451789a2406bb78caf"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_42_wide/timed.pt",
+      "sha256": "c4db48e54df8bccd16ef1cd87d56a1d436c84a0ef7b8f23a02e28f75060f97fb"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_42_graph/fixed.pt",
+      "sha256": "97c1a9646358c1351766e49c777a8e6beab64858f67eb45c273a3cd04142dae2"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_42_mlp/fixed.pt",
+      "sha256": "d84fead781f7f94cb72ebbf01437fb1abf8fb4f985df5b600493bbcb12fecc10"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_ancient_100_42_wide/fixed.pt",
+      "sha256": "ca6536a559ef2bb90aa178ead160046cabb717c2e91034f0880d330de466ed84"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_0_42_graph_0.pt",
+      "sha256": "b11360faec85272ea9083803c36e807d08ae3397a9497191ea803edc2216ec3e"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_0_42_mlp_0.pt",
+      "sha256": "3f036e435d52e3a7dbb313518e4f746b63d7afcd3dd7313fe47b51865b823327"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_0_42_wide_0.pt",
+      "sha256": "41f735991dcf25cdf636cae944088d88dfb2d876ca6959d016e8ff105d26fd27"
+    },
+    {
+      "map": "de_ancient",
+      "fold": "G4__de_ancient",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_0_42_a4_0.pt",
+      "sha256": "f45079b482b3c30eeddde43025e3d5dd45bf36b5fca030bb70fc98deb5173ad7"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_0_graph/timed.pt",
+      "sha256": "9fc2bb9397a2aed9bdcb8a6977ea329d869467662167c028d021da116b90d955"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_0_wide/timed.pt",
+      "sha256": "55b7aee08e0b321ea1a2c55268c9a1d87e6b43094fd59d53f458c6f8d3febe90"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_0_graph/fixed.pt",
+      "sha256": "42073ccded62fc5c13a4aaf032791bee4ee4538b5f9e9d08978e8766d7ad02eb"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_0_mlp/fixed.pt",
+      "sha256": "de4f18bc0c4aed6218ac6392672dd275fb0599032f33cf49f6902cd00761ed8f"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_0_wide/fixed.pt",
+      "sha256": "2a59296aa3ac64227532299ead102dfcda0a3908bfade29b3247a2d998a6187f"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_1_0_graph_0.pt",
+      "sha256": "e477404a56a15ddbe975a9254463fa968c77328a56e83a37e41564c1e64ae3eb"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_1_0_mlp_0.pt",
+      "sha256": "34767fac513c478cb65b42f00e414c4b8bedd1d045383849db278758f36cf05e"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_1_0_wide_0.pt",
+      "sha256": "472b22a79aa748301d771bc9251e321911e1f08261c8b3aa4f4cd2dc00741ad4"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_1_0_a4_0.pt",
+      "sha256": "0edfea64237acc8f9609470d7738a13babf45437ad815f2a1749ccbd62f2c4a2"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_1_graph/timed.pt",
+      "sha256": "4f7d4fe42fdc8a6ee1dae08874e53c49a8f03d9a4c629715b96ae06e2a56396c"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_1_wide/timed.pt",
+      "sha256": "e6b3026dfda00c6f55b4728dcf18fef260e40650eadca21991aa820b0db0b535"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_1_graph/fixed.pt",
+      "sha256": "7f31831d39ef2f41fba3c437ab84cdb8d1101eb8677f1ac8cf7be4a8115f0c3d"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_1_mlp/fixed.pt",
+      "sha256": "a424a90598cb01979560ca9a4e20928ae30cb3bbbd553d6f45ad2c8bd60a6443"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_1_wide/fixed.pt",
+      "sha256": "21d8b6090895245748232e75de4aa58b516f0827694bcce0704f5f9daa303a9c"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_1_1_graph_0.pt",
+      "sha256": "5fdaa9c3eb4592ee160dfef09605fc6a8490a4b6c2b661abb6079ee485a932c8"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_1_1_mlp_0.pt",
+      "sha256": "29ad880369c0e4bb789a8e980928fd4032ba13680dd656af13f67f1b311929df"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_1_1_wide_0.pt",
+      "sha256": "37f5d62dac57dee9892bc54490b9d62092a21d38aa942d99ed9543ee81010a6b"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_1_1_a4_0.pt",
+      "sha256": "d68ff89eb91efe74ab10482100c8223db34cd05272f285e82e2221c9e94e2710"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_42_graph/timed.pt",
+      "sha256": "d2465b2ba7862bb1a31f6abc1a79e3382332e251dbc96e739d28ad536e040959"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_42_wide/timed.pt",
+      "sha256": "662b5ddfc60f48a5d700f169116c405a5f62dfed4eb86b3cf943899f71686551"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_42_graph/fixed.pt",
+      "sha256": "5dd9fd9da8a6ab41c064139c89615897af495caf0935b13c7873e94eface98c1"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_42_mlp/fixed.pt",
+      "sha256": "a648285a43667448baade114cf3daa536302d9f951ff5aa67ef341a8e843d7a2"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_anubis_100_42_wide/fixed.pt",
+      "sha256": "47bf6d56efe03bbdc0937fcd1dd3d0f5f258b58e946dbce353daa1d1ba2fb032"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_1_42_graph_0.pt",
+      "sha256": "e03db1669d61b895f7be866864029f0a10d5a8104b7fe96c663d04bf2f09f9e2"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_1_42_mlp_0.pt",
+      "sha256": "dc72554364deaae917e133d64111ca0b96bac547aab76b397cd1a5b223eace45"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_1_42_wide_0.pt",
+      "sha256": "0ab8e8ddfeffc7db792f096642ce9e03a31ca036b0fd56b9ccc87ed0eb01e471"
+    },
+    {
+      "map": "de_anubis",
+      "fold": "G4__de_anubis",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_1_42_a4_0.pt",
+      "sha256": "6f07bb98eedc05cf47b2b3a04a4d72c8aeaca07261e7f18d4d1ad9757901d0b8"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_0_graph/timed.pt",
+      "sha256": "14555cc43174789af5cb34817adff26d75d37563f3c4ed0de893ee2b8c9b795f"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_0_wide/timed.pt",
+      "sha256": "15292cc46c8e0f69ba0181954c552ef19442678d4acf8dc952913660fd025dbe"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_0_graph/fixed.pt",
+      "sha256": "385c71133742c31f6cbfdaf69a220555b4c6a565227b5d849705e3b030222684"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_0_mlp/fixed.pt",
+      "sha256": "0551285342dc5108ec18e6901b23c002492f888518f465d70aa26319fba2afa1"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_0_wide/fixed.pt",
+      "sha256": "667ea38eabeaa2ee768120630fd30515e994b84eb0f419bff76287aa560653c6"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_2_0_graph_0.pt",
+      "sha256": "6e7664cf43af9c74be8368f2b1e6b36e0b8336165da044acdda5605a98f98a40"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_2_0_mlp_0.pt",
+      "sha256": "2a7a9ae5fb7d51cebbfc70b8e702b2986e3ad9b54cfd2b629cdefb47c54dfdc2"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_2_0_wide_0.pt",
+      "sha256": "361970113e886067fcc7e11f04c11d391ab75b0759bfe4465955340442867470"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_2_0_a4_0.pt",
+      "sha256": "fe80cdb3bf04baee5c0a41f8694e4b42067dd7c44fb37c64e873bb597dc4c464"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_1_graph/timed.pt",
+      "sha256": "1a868eec717268f373cf6b845f5100f01996a4ae9a7dc7f8881fa65d7e94930a"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_1_wide/timed.pt",
+      "sha256": "a9840d2e4b63de1646d10e029cd180e9ca54a0dc97d76084a18fa79d83ed8ef1"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_1_graph/fixed.pt",
+      "sha256": "5627e1ae813e19d63d0bda9a9d70a3d1f34b9d3c5c5638614aaf1f8b23359719"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_1_mlp/fixed.pt",
+      "sha256": "147e4995abd4a413c80ada8b47102625bd1532c49c993b5021a77de5c3c60bf9"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_1_wide/fixed.pt",
+      "sha256": "dc7c054c29bcc38e2a056d80dc9a68ce6e0e898ff3a6043c348f0e486e92401d"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_2_1_graph_0.pt",
+      "sha256": "6a8104be853ac110788450acc7a6fefd31cb04873f875d580552e2256a91cb37"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_2_1_mlp_0.pt",
+      "sha256": "f4fd68c269094ad75507e93c51db9ac18ae9cca5ba57f9227b2192862c47a9a8"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_2_1_wide_0.pt",
+      "sha256": "6d219df0d9725dd684fd01190f3efc1371099da600c05156ab3687f20d5358cb"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_2_1_a4_0.pt",
+      "sha256": "e7128c83147e36b4300f3e40cfaa64c4208f29bf3bdafaca3b50ad37db07d99c"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_42_graph/timed.pt",
+      "sha256": "003b1d2bb49cf9105153a32c8a75a626ee965be32950dbc22846e56d37e3d998"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_42_wide/timed.pt",
+      "sha256": "6a219cf8a02c649666478e4850e1dfcb107621dc6fb4d69bea47e5ee61ae2ef2"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_42_graph/fixed.pt",
+      "sha256": "d29f6165924c12e2200c2871f420406b3b7b45753d67d88368dabe02a923eadd"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_42_mlp/fixed.pt",
+      "sha256": "b914cfc9bd527afcce87c988809a181ff7eb52c5277d88beaaa7afc0aa815490"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_dust2_100_42_wide/fixed.pt",
+      "sha256": "353ead324bce2b153b10743829d914a432cb2e237471632f8ee3ea0c1fe015bb"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_2_42_graph_0.pt",
+      "sha256": "b7fbee88572ec2b342e3176b2eaf60545429d8ada7635ee935f0dbb6521f2fcf"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_2_42_mlp_0.pt",
+      "sha256": "108fd7b26b9c350056c2eb59b6dacf509749057e37297bdbf06b557b2a6e2c19"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_2_42_wide_0.pt",
+      "sha256": "6f239512d3098f7d062cc122aa33be7d8f815a785995e154953d246dc7d6f17f"
+    },
+    {
+      "map": "de_dust2",
+      "fold": "G4__de_dust2",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_2_42_a4_0.pt",
+      "sha256": "9de119fbe3433a55ad48117045254121b0731e7ef56292250201499b26d3fb0f"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_0_graph/timed.pt",
+      "sha256": "3dd32a65ed05d0897ee813810e0ffd2014c7c04e6a9a40072606aa8d2543a7f5"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_0_wide/timed.pt",
+      "sha256": "3b1af8a0203ef44b65918fcfda5eda48bbcdbbd41ad4eb2014ba93946dd44e21"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_0_graph/fixed.pt",
+      "sha256": "b38e404075fa06033abfa700d195dfc3ebdf9af2cd7f3a4c656ffb5ce0e130a4"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_0_mlp/fixed.pt",
+      "sha256": "000edec4cb6b2719e266b303ce20ce95affb0319eda5df3cb07b1575cf33251e"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_0_wide/fixed.pt",
+      "sha256": "8f4694817c53e9e8a23fa942f4a1bc1cf90cde928fe08302eea399a966aae770"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_3_0_graph_0.pt",
+      "sha256": "613ca19094c153e3db16ab0de0ae6504c7e968f85d29a1e02c442966bde40392"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_3_0_mlp_0.pt",
+      "sha256": "c40e32f27542899dae28077d33986dbe68007a00e7a8eeb379de0141a989dd37"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_3_0_wide_0.pt",
+      "sha256": "5365a6bb65f4c88356a1463ae5f6375024d5e963d6934be213343b45d74b5702"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_3_0_a4_0.pt",
+      "sha256": "53e2eb225e267a1d7eccd2d86cc17d7355375394daf3624f2b98692aa126b09b"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_1_graph/timed.pt",
+      "sha256": "b7dfac19b820eec5e845c98614cdbdc945e945f82698d715eb64011f317dd0ba"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_1_wide/timed.pt",
+      "sha256": "6ecbefef99cce0d916c0b547dba243c08201cc7e36ee0d682c2d6aa639d737c6"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_1_graph/fixed.pt",
+      "sha256": "f0f1549108c975e7d5e9c78e4fbf0fa63a042cd41320a3d32660c276887220a0"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_1_mlp/fixed.pt",
+      "sha256": "e1e09cbe647464dcd35b4ea9dd8703c32b748df375992d03b47b56396f558bdb"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_1_wide/fixed.pt",
+      "sha256": "f9d2261f4cabe5c056562aa17ea2efd515b8b08698db9f01902d8c4cec2e9a22"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_3_1_graph_0.pt",
+      "sha256": "aea9c9bb64bce0dd998039d3644b4dc27be9053f982dfa45bd00f4cf4c0175b7"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_3_1_mlp_0.pt",
+      "sha256": "df8bd0075c71567ad1bfc690f8c2ca5747bba92dfbf706b8b46870452d748586"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_3_1_wide_0.pt",
+      "sha256": "6e5e9ad4fabb01afe3f355df3fee793d7c53fa070da2962a5ca02447135e2119"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_3_1_a4_0.pt",
+      "sha256": "274656e833709da824a4fcce771a596a2a994e0e1d249b290a22beb4da4b0651"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_42_graph/timed.pt",
+      "sha256": "e1553179946826ee71b4311e568a85a0c6be1f0d0b51d1abada2dcc204cc0f20"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_42_wide/timed.pt",
+      "sha256": "a9df904f7c609a05eed92d0351be96290002e37fab3a223ac007937b774f533c"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_42_graph/fixed.pt",
+      "sha256": "b0b604a373a590aac2575d980c856f4aaa655c3033f1fd4ad5c7904f88287221"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_42_mlp/fixed.pt",
+      "sha256": "6bc89fbc9211f024057cbdf6224669403db4e41c5b7b68dc1f1af87d0870d790"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_inferno_100_42_wide/fixed.pt",
+      "sha256": "a50d01d21a81b06d4404ca22efc5a5c08f286b25b0a2e89692aa06db6647ac1f"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_3_42_graph_0.pt",
+      "sha256": "3c8da39bdd0e2b859b778c6f73996682c5db6fdba5e1bc7e0113ecbdbbed3454"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_3_42_mlp_0.pt",
+      "sha256": "b78b28632711e689e8cb88573062a992f8761ec8e6a2500ac4bf0a8a68c5891c"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_3_42_wide_0.pt",
+      "sha256": "e10cadbc97847b61a5a49538f3e1494d5d5678f2cea14e32a11584831526bee2"
+    },
+    {
+      "map": "de_inferno",
+      "fold": "G4__de_inferno",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_3_42_a4_0.pt",
+      "sha256": "cde67663696f3eeb708970a034057798e089dcfb8bd5e8fd7fa10ce842bb567e"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_0_graph/timed.pt",
+      "sha256": "8b89b866d3c18c9ffde953f702ce8277e9a12748c9a0dcc7caad067dee63f429"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_0_wide/timed.pt",
+      "sha256": "c23ed4b85aa2a34ccd6cbe9381fb871a5bb0e41c672ee98eda7b27e4aa515360"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_0_graph/fixed.pt",
+      "sha256": "a9af642c1242916cf6d67e5006d9fc7e3b536817749108fc9d3792d701061bcf"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_0_mlp/fixed.pt",
+      "sha256": "5995c734970fefb8281276d975b1dde8df5464ebf0dcab680256745d1a94a857"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_0_wide/fixed.pt",
+      "sha256": "84cfd45b37e5b959c5901f46ffad3e51e9db6113a4f1a21cba2cb6f55cd463dd"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_4_0_graph_0.pt",
+      "sha256": "42acd920a55956e000c5c614f039535377ebebcaa93d9869bcca0f3549908eb7"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_4_0_mlp_0.pt",
+      "sha256": "bd8cef812485b0b09b6a81cc716bffe4f491427893f73cf1c74dfa4284f4e2b4"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_4_0_wide_0.pt",
+      "sha256": "2523266f0cee05465f96da7084d8d4dcd6f7519e5d796e54740388e35d9474cc"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_4_0_a4_0.pt",
+      "sha256": "eef003ca8a1b5ff93c28d1970a15197b8915e3912164e7616f64f17082b50f90"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_1_graph/timed.pt",
+      "sha256": "6153ec1164fa3ba7d99ef073088dcf3817680e27bcd4134eb4a6187fe87e76ab"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_1_wide/timed.pt",
+      "sha256": "255fcac179f4b591dadacd2b7cf4ad0987e0e7e85560c40c56949d0eeca4df8e"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_1_graph/fixed.pt",
+      "sha256": "b9727d1ac011b9c938a8787b6dff3110440bd07401e66287105ddba7eba29677"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_1_mlp/fixed.pt",
+      "sha256": "5c3d435eaa9723498b8b36e50abfee9a42a0ddc6e0698756adc606dc436304f4"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_1_wide/fixed.pt",
+      "sha256": "664798c15f5d326854d30a2536f2325ac3b0ab3730fff21b3200a1528519dbd6"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_4_1_graph_0.pt",
+      "sha256": "b2db60faf19d0501d7012d35832a03996e4246ef470f4e72aec3614f6a41ea6f"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_4_1_mlp_0.pt",
+      "sha256": "9a9d238637082fd3108d3b2d044ee27485c9d0537a2b028f0d4cab358f9d3a14"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_4_1_wide_0.pt",
+      "sha256": "9e498078b28d7eb9dc8859eaee26447884935d340be0ad16941310343ab3f2b3"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_4_1_a4_0.pt",
+      "sha256": "bf46dcfe38824bb9bc63987edf084cb715bb93483c129b638758675f5532cf84"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_42_graph/timed.pt",
+      "sha256": "d28433fbe4ae7e3b63dfec52cec23374b13f32d720924fe7941c25fad16622f7"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_42_wide/timed.pt",
+      "sha256": "81cd65f5c6a06b700c7e6073a390145b54b682d04db8d72d42d6ecdd21dad2f6"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_42_graph/fixed.pt",
+      "sha256": "ffd33abe38800532baa2b4a36573cc0e1ff04695a0a00ba5c8cb6c1cf8f2110a"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_42_mlp/fixed.pt",
+      "sha256": "d8b703f97189f2908369b05bfaa2d13a492d3eef80d571c7baa37df6d30af1fe"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_mirage_100_42_wide/fixed.pt",
+      "sha256": "bd5b69a1dbb2151a45e412222354b8d346a86779ae6b528bcc7a12c37f29d02b"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_4_42_graph_0.pt",
+      "sha256": "d735a95b19c4bc4d50fe743906cc5f13131fc305a2e905369f149343c1382648"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_4_42_mlp_0.pt",
+      "sha256": "bf6833cdbe7a41f04e4da1bdab7ff9cd3404c2692c6309e0a1a46d911b31a58a"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_4_42_wide_0.pt",
+      "sha256": "4fa5740b95e272b441dbd14da6dd1c7e7f3ceda1ffe26c45ac46087c1ed8c100"
+    },
+    {
+      "map": "de_mirage",
+      "fold": "G4__de_mirage",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_4_42_a4_0.pt",
+      "sha256": "0387a72c998d7f0aa945e123bfc01424dc27d83aa0f8e0cf17eb5d9a5113d23a"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_0_graph/timed.pt",
+      "sha256": "6bbf049f2901a9c7567e3417b2d47bc41c69dfeffdc1e37ed5e5acb6d7e87ad2"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_0_wide/timed.pt",
+      "sha256": "3bae54ec35afe20d36fc4334b45eeea189f9b962631c0a8cc38641a0c071ae0b"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_0_graph/fixed.pt",
+      "sha256": "e4167614ca544c1fa8d209694ddaf102088b7ac2a0345a75d2916349c3eb9ea3"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_0_mlp/fixed.pt",
+      "sha256": "e0982a99969de8dbba2f77edb9ed1b668742618a05d8060d77b70265095ce7c2"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_0_wide/fixed.pt",
+      "sha256": "f7d61fd2b0cc08c3466dda5427c9aa09e1dcc73a23314ef4a9468528a25a415d"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_5_0_graph_0.pt",
+      "sha256": "5f1024c6747c66b9795e5d63ba3a515ca09f6fee134237ef67ef50cb37cdd35d"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_5_0_mlp_0.pt",
+      "sha256": "1abedaee3ee77199380dde8544c4e90bae43a5c6783b136d46b8ef79a51bb467"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_5_0_wide_0.pt",
+      "sha256": "16633009f47b9c6f10b074029cc89a3c0d4b711b2f6eb34430bb3b86ec990d50"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 0,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_5_0_a4_0.pt",
+      "sha256": "b8774f21fcdc59764633ca3884ce729c89a04d1e68225dccf41047e8df92b98e"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_1_graph/timed.pt",
+      "sha256": "824e7e77d03c5e58432bc9eede9dd18394e72ceb9a0773674da7328c65327f99"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_1_wide/timed.pt",
+      "sha256": "7a1a33b4f59b7bfc6cbcb5830e6fc8075b3ea0c0abe6637ae629546d15ce4b57"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_1_graph/fixed.pt",
+      "sha256": "2985da4389a15f534f5930d1d5cf0db1250b7a6f68d1e780fd7b62a4c93df633"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_1_mlp/fixed.pt",
+      "sha256": "e9bdd9ee89257ef01de99b859c43941d90e083e770308f84e18d0e1fe22de91f"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_1_wide/fixed.pt",
+      "sha256": "30060576f27663eee0eba760cda0a22dce3dd53282795fb99a359b0004ef022d"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_5_1_graph_0.pt",
+      "sha256": "2ea88ab8aa2de1180c7fc873c5eee105148dae520e722cb20ff4e2a81637456c"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_5_1_mlp_0.pt",
+      "sha256": "4e322f9fc67c23a87c99f51f32064a05d06393662ccd38b7c2af8a6312e7db40"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_5_1_wide_0.pt",
+      "sha256": "dfeb6fbe4cd64b708f3e2a2f033c911f0bd3f7b5a327c41f49c0137434efd249"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 1,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_5_1_a4_0.pt",
+      "sha256": "f1778821ef2bbf1967b7c6e2f8cb97ad47d43f76bfeef517cb014106a9038d72"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "timed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_42_graph/timed.pt",
+      "sha256": "df145c905663ee621495ac8fedad697cca2742500278f018799a05033593d999"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "timed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_42_wide/timed.pt",
+      "sha256": "d3dbeca9c54556f2d71e8857b00891deb040b13db8c95458327a49af9dafb715"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "graph",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_42_graph/fixed.pt",
+      "sha256": "506aba8b5ee1fe03a3a18dbde7f2f3d540e438334c18dde328a33ea48bd13d77"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "mlp",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_42_mlp/fixed.pt",
+      "sha256": "37f9b8b2768c258dc23db7d719695460ba2b969d8a10a537e1df68e2df34d3f4"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "fixed",
+      "model": "wide",
+      "file": "output/tagnet/ct_v2/fair_01/three_G4__de_nuke_100_42_wide/fixed.pt",
+      "sha256": "747662212a851a253a7a306c3c5d5957e900b6d65168ddf3b6f8dbe9fbf87117"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "graph",
+      "file": "three_5_42_graph_0.pt",
+      "sha256": "a187b2bbd509b44e6358a569fb1a585b0b30101690ad5fcffc9e72a3a21d8e3a"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "mlp",
+      "file": "three_5_42_mlp_0.pt",
+      "sha256": "25c889db7aa61e5a655729c1a132d01759ba2a2673773774f94655b1c6ef8945"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "wide",
+      "file": "three_5_42_wide_0.pt",
+      "sha256": "4518b4aa7422bb884a0da891a269d1436aadfcdbe09ab2bfeb7740b4c0f31eb1"
+    },
+    {
+      "map": "de_nuke",
+      "fold": "G4__de_nuke",
+      "seed": 42,
+      "arm": "plateau",
+      "model": "a4",
+      "file": "three_5_42_a4_0.pt",
+      "sha256": "710130e35afa17d6ddd9336a78f7e1a34cc151128fbbaddefe6b8bb8d2780af9"
+    }
+  ]
+}
