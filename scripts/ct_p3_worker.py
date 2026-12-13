@@ -17,7 +17,9 @@ def plateau(history):
     return len(history) >= 31 and min(history[-15:]) >= .995 * min(history[:-15])
 
 
-def run_queue(runtime, payload, out, smoke=False):
+def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6))):
+    if not folds or len(set(folds)) != len(folds) or not set(folds) <= set(range(6)):
+        raise ValueError("invalid fold assignment")
     out = Path(out)
     out.mkdir(exist_ok=True)
     device = "cpu" if smoke else "cuda"
@@ -33,6 +35,8 @@ def run_queue(runtime, payload, out, smoke=False):
         ids = payload[task + "_ids"]
         size = 16 if five else 128
         for i, fold in enumerate(meta[task][:1] if smoke else meta[task]):
+            if not smoke and i not in folds:
+                continue
             tr = fold["train"]
             for seed in ([0] if smoke else [0, 1, 42]):
                 for family in (["graph", "mlp"] if five else ["graph", "mlp", "wide"]):
@@ -88,5 +92,5 @@ def run_queue(runtime, payload, out, smoke=False):
                         path.with_suffix(".tmp").replace(path)
                         print(name, len(history), best, record["plateau"], flush=True)
         del data
-    if not smoke and len(list(out.glob("*.pt"))) != 126:
+    if not smoke and len(list(out.glob("*.pt"))) != 21 * len(folds):
         raise ValueError("incomplete queue")

@@ -36,3 +36,24 @@ def test_fixed_scale():
     valid, report = support(np.arange(10.), list(range(8)), [8,9])
     assert valid.sum()==4 and report["below5"]==1
     assert compare(np.array([-1,1]),np.array([1,-1]))["ari"] is None
+
+
+def test_disjoint_cloud_jobs(tmp_path):
+    from scripts.shard_ct_p3 import expected, partition, merge, ZipFile
+
+    for count in range(1, 7):
+        jobs = [k for part in partition(count) for k in expected(part)]
+        assert len(jobs) == len(set(jobs)) == 126
+    paths = []
+    for i, folds in enumerate(partition(2)):
+        paths.append(tmp_path/f"{i}.zip")
+        with ZipFile(paths[-1], "x") as z:
+            for k in expected(folds):
+                z.writestr(k, b"stub")
+    with pytest.raises(ValueError, match="overlap"):
+        merge(paths*2, tmp_path/"merged.zip")
+    with pytest.raises(ValueError, match="missing"):
+        merge(paths[:1], tmp_path/"merged.zip")
+    merge(paths, tmp_path/"merged.zip")
+    with ZipFile(tmp_path/"merged.zip") as z:
+        assert set(z.namelist()) == expected(range(6))
