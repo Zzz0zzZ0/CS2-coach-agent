@@ -17,7 +17,7 @@ def plateau(history):
     return len(history) >= 31 and min(history[-15:]) >= .995 * min(history[:-15])
 
 
-def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6))):
+def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6)), a4=False):
     if not folds or len(set(folds)) != len(folds) or not set(folds) <= set(range(6)):
         raise ValueError("invalid fold assignment")
     out = Path(out)
@@ -28,7 +28,7 @@ def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6))):
     if not smoke:
         print(torch.cuda.get_device_name(), torch.__version__, flush=True)
     meta = json.loads(str(payload["meta"]))
-    for task in ("five", "three"):
+    for task in (("three",) if a4 else ("five", "three")):
         five = task == "five"
         data = {k.split("_", 1)[1]: torch.as_tensor(payload[k], device=device)
                 for k in payload.files if k.startswith(task + "_") and k != task + "_ids"}
@@ -39,7 +39,8 @@ def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6))):
                 continue
             tr = fold["train"]
             for seed in ([0] if smoke else [0, 1, 42]):
-                for family in (["graph", "mlp"] if five else ["graph", "mlp", "wide"]):
+                families = ["graph", "mlp"] if five else ["graph", "mlp", "wide"]
+                for family in (["a4"] if a4 else families):
                     for drop in ([False, True] if five else [False]):
                         name = f"{task}_{i}_{seed}_{family}_{int(drop)}"
                         path = out / (name + ".pt")
@@ -92,5 +93,5 @@ def run_queue(runtime, payload, out, smoke=False, folds=tuple(range(6))):
                         path.with_suffix(".tmp").replace(path)
                         print(name, len(history), best, record["plateau"], flush=True)
         del data
-    if not smoke and len(list(out.glob("*.pt"))) != 21 * len(folds):
+    if not smoke and len(list(out.glob("*.pt"))) != (3 if a4 else 21) * len(folds):
         raise ValueError("incomplete queue")

@@ -39,7 +39,8 @@ def support(eq, tr, te):
                        empty=float((valid.sum(1)==0).mean()), below5=float((valid.sum(1)<5).mean()))
 
 
-def probes(z, c, d, tr, va):
+def probes(z, c, d, tr, evaluation):
+    check(not set(tr).intersection(evaluation), "probe leakage")
     def avg(x, mask, axes):
         n = mask.sum(axes)
         return np.where(n, (x*mask).sum(axes)/n.clip(1), np.nan)
@@ -53,18 +54,18 @@ def probes(z, c, d, tr, va):
     results = {}
     for key, y in targets.items():
         y = y.reshape(len(z), -1)
-        pred, base = (np.full_like(y[va], np.nan, dtype=float) for _ in range(2))
+        pred, base = (np.full_like(y[evaluation], np.nan, dtype=float) for _ in range(2))
         for j, col in enumerate(y.T):
             ids = np.asarray(tr)[np.isfinite(col[tr])]
             if len(ids):
-                pred[:, j] = Ridge(alpha=1.).fit(z[ids], col[ids]).predict(z[va])
+                pred[:, j] = Ridge(alpha=1.).fit(z[ids], col[ids]).predict(z[evaluation])
                 base[:, j] = col[ids].mean()
-        valid = np.isfinite(pred+y[va])
+        valid = np.isfinite(pred+y[evaluation])
         def score(v):
-            return float(np.sqrt(np.mean((v[valid]-y[va][valid])**2)))
+            return float(np.sqrt(np.mean((v[valid]-y[evaluation][valid])**2)))
         results[key] = dict(n=int(valid.sum()), rmse=score(pred), baseline=score(base))
         if key == "region":
-            actual = region[va]
+            actual = region[evaluation]
             ok = np.isfinite(actual).all(-1) & ((actual == actual.max(-1, keepdims=True)).sum(-1)==1)
             for label, v in (("error", pred), ("base_error", base)):
                 results[key][label] = float((v.reshape(actual.shape).argmax(-1)[ok] !=
@@ -108,7 +109,8 @@ def analyze(cloud=None):
                         model.eval()
                         with torch.no_grad():
                             z = model.encode({k:torch.from_numpy(v) for k,v in data.items()})[0].numpy()
-                    row = dict(seed=seed, probes=probes(z,c,data,tr,va), modes={})
+                    row = dict(seed=seed, probes=probes(z,c,data,tr,va),
+                               probes_te=probes(z,c,data,tr,te), modes={})
                     tops = {}
                     for mode, x in variants(z,c,tr).items():
                         fit = fit_patterns(x[tr], x[te], cfg["clustering"])
