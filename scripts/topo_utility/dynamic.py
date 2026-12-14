@@ -9,7 +9,6 @@ from .common import DEV, KEY, MAPS, require, save, load, sha
 from .cohort import read_snapshot, cohort, folds, XYZ
 from .d1 import ROOT, HASH, auc
 from .d1_stats import interval
-from .information import relative
 
 TIMES = (20, 30, 40, 55, 70)
 
@@ -62,6 +61,7 @@ def spatial(pos, alive, anchors):
 
 
 def design(frames, valid, anchors):
+    from .information import relative
     sides = []
     for side in ("ct", "t"):
         f = frames[frames.side.eq(side) & frames.row.isin(valid.row)].sort_values(["row","slot"])

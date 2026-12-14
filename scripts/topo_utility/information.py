@@ -6,7 +6,6 @@ from .common import DEV, MAPS, KEY, load, require, save, sha
 from .d1 import ROOT, read
 from .d1_stats import interval, metrics
 from .geometry import features
-from .pilots import design, trees
 
 ARMS = ("ct", "t", "both", "relative")
 
@@ -28,6 +27,7 @@ def relative(c, a, t, b):
 
 
 def matrices(rows, raw):
+    from .pilots import design
     receipt = load(ROOT/"manifest.json")
     require(load(DEV/"snapshot/manifest.json") == receipt["snapshot"], "different source")
     pool, frames, _, _ = cohort(read_snapshot(DEV/"snapshot"))
@@ -55,6 +55,7 @@ def matrices(rows, raw):
 
 
 def main():
+    from .pilots import trees
     rows, raw, split = read()
     x = matrices(rows, raw)
     out = DEV/"information"
