@@ -147,6 +147,9 @@ def train_single_head(
     model = build_model(model_name, args.d_model, args.n_layers, args.n_heads, args.dropout).to(device)
     use_dist = model_name == "m3"
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    steps = (len(tr_idx)+args.batch_size-1)//args.batch_size
+    warmup = torch.optim.lr_scheduler.LinearLR(opt, start_factor=1/steps, total_iters=max(1,steps-1))
+    cosine = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1,(args.epochs-1)*steps))
 
     yb_all = supervision["belief"]
     yc_all = supervision["cluster"].astype(np.float32)
@@ -167,6 +170,7 @@ def train_single_head(
         model.train()
         perm = rng.permutation(tr_idx)
         for start in range(0, len(perm), args.batch_size):
+            used_lr = opt.param_groups[0]["lr"]
             sub = perm[start : start + args.batch_size]
             x_np, m_np = make_batch(tokens, offsets, sub)
             opt.zero_grad(set_to_none=True)
@@ -182,11 +186,12 @@ def train_single_head(
                 use_dist=use_dist,
             )
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
             opt.step()
+            (warmup if epoch == 1 else cosine).step()
 
         va_m = eval_split(model, tokens, offsets, va_idx, supervision, args.batch_size, device, use_dist)
-        history.append({"epoch": epoch, **va_m})
+        history.append({"epoch": epoch, "last_lr": used_lr, **va_m})
         if va_m[select_key] < best_val:
             best_val = va_m[select_key]
             best_epoch = epoch
@@ -197,6 +202,8 @@ def train_single_head(
     return model, {
         "params": count_parameters(model),
         "best_epoch": best_epoch,
+        "best_val_belief_ce_epoch": min(history,key=lambda x:x["belief_ce"])["epoch"],
+        "best_val_risk_loss_epoch": min(history,key=lambda x:x["risk_loss"])["epoch"],
         "best_val": best_metrics,
         "history": history,
     }
