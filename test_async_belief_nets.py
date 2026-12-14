@@ -1,0 +1,217 @@
+"""Invariance, permutation, public-only deployment, and alignment tests for async belief models."""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from scripts.async_ct.belief_nets import (  # noqa: E402
+    AsyncTransDirect,
+    AsyncTransPrivBelief,
+    EventSetDirect,
+    count_parameters,
+)
+from scripts.async_ct.stream import COLUMNS, load_batch  # noqa: E402
+from scripts.async_ct.token_summary import extract_token_summary  # noqa: E402
+
+
+def _make_synthetic_batch(batch_size=4, length=18, seed=123):
+    rng = np.random.default_rng(seed)
+    tokens = np.zeros((batch_size, length, len(COLUMNS)), dtype=np.float32)
+    mask = np.zeros((batch_size, length), dtype=bool)
+    for b in range(batch_size):
+        valid_len = length - b - 1
+        mask[b, :valid_len] = True
+        # Put 5 current CT_STATE tokens at age == 0, slots 0..4
+        n_ct = 5
+        for s in range(n_ct):
+            tokens[b, s, 0] = 0.0  # STATE
+            tokens[b, s, 1] = 0.0
+            tokens[b, s, 2] = 40.0
+            tokens[b, s, 3] = 0.0
+            tokens[b, s, 4] = float(s)
+            tokens[b, s, 5] = 1.0 if (s != 4 or b % 2 == 0) else 0.0
+            tokens[b, s, 8:11] = rng.normal(0, 500, size=3)
+            tokens[b, s, 11:13] = 1.0
+            tokens[b, s, 13:18] = rng.uniform(0.1, 1.5, size=5)
+            tokens[b, s, 18] = 1.0
+            tokens[b, s, 19] = 0.0
+        # Older CT_STATE & WORLD_BLOOM & THROW & KILL tokens
+        for idx in range(n_ct, valid_len):
+            kind = int(rng.choice([0, 1, 2, 3]))
+            tokens[b, idx, 0] = float(kind)
+            tokens[b, idx, 1] = float(rng.integers(0, 4 if kind in (1, 2) else 2))
+            ts = float(rng.uniform(5.0, 39.0))
+            tokens[b, idx, 2] = ts
+            tokens[b, idx, 3] = 40.0 - ts
+            if kind in (0, 1) or (kind == 3 and tokens[b, idx, 1] == 1):
+                tokens[b, idx, 4] = float(rng.integers(0, 5))
+            else:
+                tokens[b, idx, 4] = -1.0
+            tokens[b, idx, 5] = 1.0 if kind == 0 else 0.0
+            tokens[b, idx, 6] = float(rng.integers(0, 2))
+            tokens[b, idx, 7] = float(rng.integers(0, 2))
+            tokens[b, idx, 8:11] = rng.normal(0, 500, size=3)
+            tokens[b, idx, 11:13] = 1.0
+            tokens[b, idx, 13:18] = rng.uniform(0.05, 1.8, size=5)
+            tokens[b, idx, 18] = 1.0
+            tokens[b, idx, 19] = float(rng.uniform(0.0, 9.0))
+    return tokens, mask
+
+
+def test_raw_xyz_invariance():
+    torch.manual_seed(7)
+    tokens, mask = _make_synthetic_batch()
+    corrupted = tokens.copy()
+    corrupted[:, :, 8:11] = 1e6 * np.sign(corrupted[:, :, 8:11] + 0.1)
+
+    t1 = torch.from_numpy(tokens)
+    t2 = torch.from_numpy(corrupted)
+    m = torch.from_numpy(mask)
+
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0).eval()
+        assert count_parameters(model) > 0
+        with torch.inference_mode():
+            o1 = model(t1, m)
+            o2 = model(t2, m)
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-6, rtol=1e-6)
+        if "pred_log_dist" in o1:
+            torch.testing.assert_close(o1["pred_log_dist"], o2["pred_log_dist"], atol=1e-6, rtol=1e-6)
+
+
+def test_slot_permutation_invariance_and_equivariance():
+    torch.manual_seed(11)
+    tokens, mask = _make_synthetic_batch()
+    perm = np.array([3, 0, 4, 1, 2], dtype=np.int64)
+    permuted = tokens.copy()
+    slot_col = permuted[:, :, 4]
+    valid_slot = (slot_col >= 0) & mask
+    slot_col[valid_slot] = perm[slot_col[valid_slot].astype(np.int64)]
+
+    # Also permute token order to check full set/graph equivariance
+    rng = np.random.default_rng(99)
+    for b in range(permuted.shape[0]):
+        n_valid = int(mask[b].sum())
+        tok_perm = rng.permutation(n_valid)
+        permuted[b, :n_valid] = permuted[b, tok_perm]
+
+    t1, t2 = torch.from_numpy(tokens), torch.from_numpy(permuted)
+    m = torch.from_numpy(mask)
+
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0).eval()
+        with torch.inference_mode():
+            o1 = model(t1, m)
+            o2 = model(t2, m)
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-5, rtol=1e-5)
+
+        if "pred_log_dist" in o1:
+            # Map per-CT predictions back to original canonical slot 0..4 and compare
+            def extract_canonical(out, slot_mapping=None):
+                res = np.zeros((t1.shape[0], 5), dtype=np.float32)
+                for b in range(t1.shape[0]):
+                    lm = out["latest_ct_mask"][b].numpy()
+                    slots = out["slot"][b].numpy()[lm]
+                    vals = out["pred_log_dist"][b].numpy()[lm]
+                    for s_val, v in zip(slots, vals):
+                        orig_s = s_val if slot_mapping is None else slot_mapping[s_val]
+                        res[b, orig_s] = v
+                return res
+
+            inv_perm = np.argsort(perm)
+            c1 = extract_canonical(o1)
+            c2 = extract_canonical(o2, inv_perm)
+            np.testing.assert_allclose(c1, c2, atol=1e-5, rtol=1e-5)
+
+
+def test_padding_invariance():
+    torch.manual_seed(19)
+    tokens, mask = _make_synthetic_batch()
+    pad_tok = np.full((tokens.shape[0], 7, tokens.shape[2]), 1e5, dtype=np.float32)
+    pad_tok[:, 0, :] = np.nan
+    pad_mask = np.zeros((tokens.shape[0], 7), dtype=bool)
+    ext_tok = np.concatenate([tokens, pad_tok], axis=1)
+    ext_mask = np.concatenate([mask, pad_mask], axis=1)
+
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0).eval()
+        with torch.inference_mode():
+            o1 = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+            o2 = model(torch.from_numpy(ext_tok), torch.from_numpy(ext_mask))
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-5, rtol=1e-5)
+
+
+def test_public_only_deployment(tmp_path):
+    torch.manual_seed(23)
+    tokens, mask = _make_synthetic_batch(batch_size=3, length=12)
+    lengths = mask.sum(axis=1)
+    flat = np.concatenate([tokens[b, : lengths[b]] for b in range(3)], axis=0)
+    offsets = np.r_[0, lengths.cumsum()]
+    np.save(tmp_path / "tokens.npy", flat)
+    np.save(tmp_path / "offsets.npy", offsets)
+    assert not (tmp_path / "privileged.npz").exists()
+
+    pub_tok, pub_mask = load_batch(tmp_path, [0, 1, 2])
+    t_tok = torch.from_numpy(pub_tok)
+    t_mask = torch.from_numpy(pub_mask)
+
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0).eval()
+        with torch.inference_mode():
+            out = model(t_tok, t_mask)
+        b_prob = torch.softmax(out["belief_logits"], dim=-1)
+        c_prob = torch.sigmoid(out["cluster_logits"])
+        r_prob = torch.sigmoid(out["risk_logit"])
+        assert torch.isfinite(b_prob).all() and torch.isfinite(c_prob).all() and torch.isfinite(r_prob).all()
+        torch.testing.assert_close(b_prob.sum(dim=-1), torch.ones(3))
+        assert ((r_prob >= 0.0) & (r_prob <= 1.0)).all()
+
+
+def test_token_summary_invariance():
+    tokens, mask = _make_synthetic_batch(batch_size=4, length=16)
+    lengths = mask.sum(axis=1)
+    flat = np.concatenate([tokens[b, : lengths[b]] for b in range(4)], axis=0)
+    offsets = np.r_[0, lengths.cumsum()]
+
+    corrupted = flat.copy()
+    corrupted[:, 4] = 99.0  # slot
+    corrupted[:, 8:11] = -9999.0  # raw xyz
+
+    s1 = extract_token_summary(flat, offsets)
+    s2 = extract_token_summary(corrupted, offsets)
+    np.testing.assert_array_equal(s1, s2)
+
+
+def test_real_ct_distance_alignment():
+    root40 = Path("output/tagnet/topo_utility/dev/causal_v1/40")
+    if not (root40 / "tokens.npy").exists():
+        pytest.skip("causal_v1/40 not built locally")
+
+    for t in (40, 55):
+        root = Path(f"output/tagnet/topo_utility/dev/causal_v1/{t}")
+        tokens = np.load(root / "tokens.npy", mmap_mode="r")
+        offsets = np.load(root / "offsets.npy", mmap_mode="r")
+        priv = np.load(root / "privileged.npz")
+        dist = priv["enemy_distance"]
+        n = len(offsets) - 1
+
+        rows = np.repeat(np.arange(n, dtype=np.int64), np.diff(offsets))
+        live_cur = (
+            (tokens[:, 0] == 0)
+            & (np.abs(tokens[:, 3]) < 1e-4)
+            & (tokens[:, 5] > 0.5)
+            & (tokens[:, 4] >= 0)
+        )
+        idx = np.flatnonzero(live_cur)
+        tok_slots = tokens[idx, 4].round().astype(np.int64)
+        mask_from_tokens = np.zeros((n, 5), dtype=bool)
+        # Ensure no duplicate live slot per round at age == 0
+        assert len(idx) == len(np.unique(rows[idx] * 5 + tok_slots))
+        mask_from_tokens[rows[idx], tok_slots] = True
+        mask_from_priv = np.isfinite(dist)
+        np.testing.assert_array_equal(mask_from_tokens, mask_from_priv)
