@@ -258,13 +258,13 @@ def extract_token_summary(tokens, offsets):
     return out
 
 
-def fit_cat(x, y, test):
+def fit_cat(x, y, test, seed=42):
     m = CatBoostClassifier(
         iterations=60,
         depth=4,
         learning_rate=0.1,
         l2_leaf_reg=5,
-        random_seed=42,
+        random_seed=seed,
         task_type="CPU",
         thread_count=2,
         verbose=False,

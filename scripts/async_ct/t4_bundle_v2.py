@@ -59,6 +59,9 @@ def unpack(file, expected):
     return x, off, folds, sup
 
 
+PILOT_KEY = "f4_m3_42"
+
+
 def launch(file, digest, pilot=True, seeds=(42, 0, 1)):
     dev = torch.device("cuda")
     if not torch.cuda.is_available() or "T4" not in torch.cuda.get_device_name():
@@ -74,9 +77,9 @@ def launch(file, digest, pilot=True, seeds=(42, 0, 1)):
             tr, va, te = [np.asarray(folds[f][k]) for k in ("train", "validation", "development")]
             for kind in MODELS:
                 key = f"f{f}_{kind}_{s}"
-                smoke = key == "f4_m3_42"
+                smoke = key == PILOT_KEY
                 path = root / (key + ".zip")
-                if not pilot and not (root / "f4_m3_42.zip").exists():
+                if not pilot and not (root / (PILOT_KEY + ".zip")).exists():
                     raise RuntimeError("pilot required")
                 if smoke != pilot or path.exists():
                     continue
@@ -127,7 +130,7 @@ def launch(file, digest, pilot=True, seeds=(42, 0, 1)):
                 )
 
 
-def notebook(code, digest):
+def notebook(code, digest, out, models, pilot_key):
     """Chrome Colab notebook containing self-contained code and data SHA-256 verification."""
     cells = [
         """from google.colab import files, runtime
@@ -140,11 +143,11 @@ assert hashlib.sha256(uploaded["data.zip"]).hexdigest() == """ + repr(digest) + 
 print("Verified data.zip SHA-256:", """ + repr(digest) + """)
 del uploaded""",
         "PILOT=True\n" + code,
-        """# Run all remaining 71 configs across seeds (42, 0, 1) after verifying pilot throughput & memory
-assert Path('returns/f4_m3_42.zip').is_file()
+        f"""# Run remaining {18*len(models)-1} configs after checking pilot
+assert Path('returns/{pilot_key}.zip').is_file()
 launch('data.zip', """ + repr(digest) + """, pilot=False, seeds=(42, 0, 1))
 parts = sorted(Path("returns").glob("*.zip"))
-assert len(parts) == 72, len(parts)
+assert {p.stem for p in parts} == {f"f{i}_{m}_{s}" for i in range(6) for m in MODELS for s in (42,0,1)}
 with zipfile.ZipFile("results.zip", "w") as archive:
     for part in parts:
         with zipfile.ZipFile(part) as result:
@@ -166,10 +169,11 @@ files.download('results.zip')""",
             for c in cells
         ],
     )
-    (OUT / "belief40_prox_v2.ipynb").write_text(json.dumps(nb), encoding="utf8")
+    (out / ("belief40_prox_v2.ipynb" if models == MODELS else "belief40_aux.ipynb")).write_text(json.dumps(nb), encoding="utf8")
 
 
-def prepare():
+def prepare(out=OUT, models=MODELS):
+    pilot_key = "f4_m3_42" if models == MODELS else "f4_m3_aux_only_42"
     src = ROOT / "40"
     u3d_tok_path = ROOT / "40_u3d" / "tokens.npy"
     require(u3d_tok_path.exists(), "missing 40_u3d/tokens.npy")
@@ -191,8 +195,8 @@ def prepare():
             require(not (a & b or b & c or a & c), "overlap")
         folds.append(part)
 
-    OUT.mkdir(exist_ok=True)
-    file = OUT / "data.zip"
+    out.mkdir(exist_ok=True)
+    file = out / "data.zip"
     if not file.exists():
         x = np.load(u3d_tok_path)
         x[:, 8:11] = 0
@@ -225,7 +229,7 @@ def prepare():
             "from pathlib import Path",
             "from types import SimpleNamespace",
             Path(__file__).with_name("belief_nets.py").read_text(encoding="utf8"),
-            f"COLUMNS={COLUMNS!r}\nLABELS={LABELS!r}\nMODELS={MODELS!r}\nCONFIG={CONFIG!r}",
+            f"COLUMNS={COLUMNS!r}\nLABELS={LABELS!r}\nMODELS={models!r}\nPILOT_KEY={pilot_key!r}\nCONFIG={CONFIG!r}",
             inspect.getsource(batch),
             "make_batch=batch",
             source[source.index("def _binary_auc") : source.index("def train_fold")],
@@ -237,10 +241,10 @@ def prepare():
     for mode in ("pilot", "matrix"):
         script = f"PILOT={mode == 'pilot'}\n" + code
         compile(script, mode, "exec")
-        (OUT / (mode + ".py")).write_text(script, encoding="utf8")
-    notebook(code, digest)
+        (out / (mode + ".py")).write_text(script, encoding="utf8")
+    notebook(code, digest, out, models, pilot_key)
     print(file, file.stat().st_size, digest)
-    for model in MODELS:
+    for model in models:
         print(model, train.count_parameters(train.build_model(model, 96, 3, 4, 0.1, encoding="prox_v2")))
 
 

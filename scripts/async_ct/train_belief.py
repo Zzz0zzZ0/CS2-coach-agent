@@ -51,9 +51,10 @@ def build_model(model_name: str, d_model: int, n_layers: int, n_heads: int, drop
         return EventSetDirect(d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, encoding=encoding)
     if model_name == "m2":
         return AsyncTransDirect(d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, encoding=encoding)
-    if model_name == "m3":
+    if model_name in ("m3", "m3_aux_only"):
         return AsyncTransPrivBelief(
-            d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, use_dist_head=True, encoding=encoding
+            d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, use_dist_head=True,
+            encoding=encoding, aux_only=model_name == "m3_aux_only"
         )
     if model_name == "m3_nodist":
         return AsyncTransPrivBelief(
@@ -199,7 +200,7 @@ def train_single_head(
     set_seed(seed + (1000 if task == "risk" else 0))
     encoding = getattr(args, "encoding", "log1p")
     model = build_model(model_name, args.d_model, args.n_layers, args.n_heads, args.dropout, encoding=encoding).to(device)
-    use_dist = model_name in ("m3", "m3_decoupled")
+    use_dist = model_name in ("m3", "m3_decoupled", "m3_aux_only")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     steps = (len(tr_idx)+args.batch_size-1)//args.batch_size
     warmup = torch.optim.lr_scheduler.LinearLR(opt, start_factor=1/steps, total_iters=max(1,steps-1))
@@ -438,6 +439,8 @@ def summarize_outputs(t: int, models, seeds, folds_run, out_dir: Path):
                 for a, b in [
                     ("m1", "m2"),
                     ("m2", "m3"),
+                    ("m2", "m3_aux_only"),
+                    ("m3_aux_only", "m3"),
                     ("m1", "m3"),
                     ("m3_nodist", "m3"),
                     ("m2", "m3_decoupled"),

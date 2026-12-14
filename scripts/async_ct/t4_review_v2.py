@@ -27,9 +27,9 @@ PAIRS = (
 SUFFIX = ("p0", "p1", "p2", "two0", "two1", "risk")
 
 
-def import_results(paths):
-    expected_names = {f"f{i}_{m}_{s}.zip" for i in range(6) for m in MODELS for s in SEEDS}
-    folder = OUT / "returns"
+def import_results(paths, folder_root=OUT, models=MODELS):
+    expected_names = {f"f{i}_{m}_{s}.zip" for i in range(6) for m in models for s in SEEDS}
+    folder = folder_root / "returns"
     folder.mkdir(exist_ok=True)
     for path in paths:
         with zipfile.ZipFile(path) as archive:
@@ -47,9 +47,9 @@ def import_results(paths):
     require(present == expected_names, f"missing runs: {sorted(expected_names - present)}")
 
 
-def collect():
-    digest = sha(OUT / "data.zip")
-    x, off, folds, sup = unpack(OUT / "data.zip", digest)
+def collect(folder_root=OUT, models=MODELS, replay_dir=OUT, replay_name="replay.csv"):
+    digest = sha(folder_root / "data.zip")
+    x, off, folds, sup = unpack(folder_root / "data.zip", digest)
     meta = pd.read_parquet(ROOT / "40/meta.parquet")
     rows = meta[meta.year.eq(2025)].copy()
     cols = ["A", "B", "other"]
@@ -69,13 +69,13 @@ def collect():
                 rows[("cat_local" if a == "local" else a) + "_" + k] = f[a + "_" + k]
 
     receipts, predictions = [], {}
-    for m in MODELS:
+    for m in models:
         ensemble = []
         for s in SEEDS:
             values = np.full((len(meta), 6), np.nan)
             for i, fold in enumerate(folds):
                 key = f"f{i}_{m}_{s}"
-                with zipfile.ZipFile(OUT / "returns" / (key + ".zip")) as z:
+                with zipfile.ZipFile(folder_root / "returns" / (key + ".zip")) as z:
                     require(sorted(z.namelist()) == ["heads.pt", "pred.npz", "receipt.json"], key)
                     rec = json.loads(z.read("receipt.json"))
                     require(
@@ -112,7 +112,7 @@ def collect():
         for j, k in enumerate(SUFFIX):
             predictions[f"{m}_ens_{k}"] = np.mean(ensemble, axis=0)[:, j]
     pd.DataFrame(receipts, columns="run task params epoch error run_seconds peak_mb".split()).to_csv(
-        OUT / "replay.csv", index=False
+        replay_dir / replay_name, index=False
     )
     return pd.concat([rows, pd.DataFrame(predictions, index=rows.index)], axis=1)
 

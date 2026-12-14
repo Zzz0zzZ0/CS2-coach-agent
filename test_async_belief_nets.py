@@ -399,3 +399,65 @@ def test_padded_store_parity():
         x2, m2 = slice_padded(store, sub)
         np.testing.assert_array_equal(m1, m2)
         np.testing.assert_array_equal(x1, x2)
+
+def test_aux_only_capacity_and_gradients():
+    from scripts.async_ct.train_belief import _compute_losses
+
+    def model(kind):
+        torch.manual_seed(42)
+        return build_model(kind, 96, 3, 4, .1, encoding="prox_v2").eval()
+
+    full, aux = model("m3"), model("m3_aux_only")
+    assert count_parameters(aux) == 337047 == count_parameters(full) + 20
+    for k, v in aux.state_dict().items():
+        if not k.startswith("risk_head."):
+            torch.testing.assert_close(v, full.state_dict()[k], rtol=0, atol=0)
+    x, mask = map(torch.as_tensor, _make_synthetic_batch())
+    pooled, inputs = [], []
+    aux.pool.register_forward_hook(lambda module, args, result: pooled.append(result))
+    aux.risk_head.register_forward_pre_hook(lambda module, args: inputs.append(args[0]))
+    out = aux(x, mask)
+    assert inputs[0] is pooled[0]
+    out["risk_logit"].sum().backward()
+    heads = [aux.belief_head, aux.cluster_head, aux.dist_head]
+    assert all(p.grad is None for h in heads for p in h.parameters())
+    for h in (aux.encoder, aux.pool, aux.layers, aux.risk_head):
+        assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in h.parameters())
+    aux.zero_grad(set_to_none=True)
+    loss = _compute_losses(aux(x, mask), torch.ones(4, 3)/3, torch.ones(4, 2),
+                           torch.zeros(4), torch.ones(4, 5), torch.ones(4, 5, dtype=torch.bool),
+                           task="joint", use_dist=True)[0]
+    loss.backward()
+    for head in heads:
+        assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in head.parameters())
+
+
+def test_aux_only_public_inference():
+    model = build_model("m3_aux_only", 32, 1, 4, 0., encoding="prox_v2").eval()
+    x, mask = map(torch.as_tensor, _make_synthetic_batch())
+    batch = dict(tokens=x, mask=mask, privileged={"enemy_distance": torch.randn(4, 5)})
+    with torch.no_grad():
+        before = model(x, mask)
+        del batch["privileged"]
+        x[..., 8:11] = 0
+        after = model(**batch)
+        for k in before:
+            torch.testing.assert_close(before[k], after[k], rtol=0, atol=0)
+        for h in (model.belief_head, model.cluster_head, model.dist_head):
+            for p in h.parameters():
+                p.zero_()
+        torch.testing.assert_close(before["risk_logit"], model(**batch)["risk_logit"], rtol=0, atol=0)
+
+
+def test_ratio_summary_validity():
+    from scripts.async_ct.fair40 import ratios
+
+    x = np.zeros((3, len(COLUMNS)), dtype=np.float32)
+    x[:, 5] = 1
+    x[:, 15:18] = [[1, 3, 2], [3, 1, -1], [-1, 2, 1]]
+    off = np.array([0, 2, 3])
+    values = ratios(x, off)
+    np.testing.assert_allclose(values[0, :6], [.25, .5, .75, .5, .5, .5])
+    assert np.isnan(values[1]).all()
+    x[:, 8:11] = 900
+    np.testing.assert_equal(values, ratios(x, off))
