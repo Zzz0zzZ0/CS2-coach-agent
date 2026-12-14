@@ -130,7 +130,7 @@ def raw_checks(tables, rows):
                               for s in (20,40,55)])
 
 
-def targets(rows):
+def targets(rows, visitor=None):
     slots = read("snapshot", "round_slots").merge(rows[KEY+["rid"]], on=KEY)
     kills = read("snapshot", "events").query("type == 'kill' and time >= 0 and not post_end")
     kills = kills.merge(rows[KEY+["rid", "freeze_end", "end"]], on=KEY)
@@ -194,6 +194,9 @@ def targets(rows):
         print("fully paired", len(checked-conflicts), len((checked-conflicts) & yes))
         print("conflicts", len(conflicts), len(conflicts & yes), len(conflicts & ambiguous))
         good -= conflicts
+        if visitor is not None:
+            visitor(t, good, yes, prior, p)
+            continue
         regions = first[first.rid.isin(good-ambiguous)].region.value_counts()
         print("t", t, "risk", len(risk), "bad current", len(bad), "good", len(good),
               "yes", len(yes & good), "negative", len(good-yes), "zone", regions.to_dict(),
