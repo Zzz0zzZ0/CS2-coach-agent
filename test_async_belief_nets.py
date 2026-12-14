@@ -11,9 +11,11 @@ from scripts.async_ct.belief_nets import (  # noqa: E402
     AsyncTransPrivBelief,
     EventSetDirect,
     count_parameters,
+    prepare_token_inputs,
 )
-from scripts.async_ct.stream import COLUMNS, load_batch  # noqa: E402
+from scripts.async_ct.stream import COLUMNS, batch as make_batch, load_batch  # noqa: E402
 from scripts.async_ct.token_summary import extract_token_summary  # noqa: E402
+from scripts.async_ct.train_belief import build_model, build_padded_store, slice_padded  # noqa: E402
 
 
 def _make_synthetic_batch(batch_size=4, length=18, seed=123):
@@ -215,3 +217,185 @@ def test_real_ct_distance_alignment():
         mask_from_tokens[rows[idx], tok_slots] = True
         mask_from_priv = np.isfinite(dist)
         np.testing.assert_array_equal(mask_from_tokens, mask_from_priv)
+
+
+def test_prox_invariances(tmp_path):
+    torch.manual_seed(31)
+    tokens, mask = _make_synthetic_batch(batch_size=4, length=16, seed=321)
+
+    # 1. Raw XYZ invariance
+    bad_xyz = tokens.copy()
+    bad_xyz[:, :, 8:11] = -5e5
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0, encoding="prox").eval()
+        with torch.inference_mode():
+            o1 = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+            o2 = model(torch.from_numpy(bad_xyz), torch.from_numpy(mask))
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-6, rtol=1e-6)
+
+    # 2. CT slot permutation invariance & per-CT equivariance
+    perm = np.array([2, 4, 0, 1, 3], dtype=np.int64)
+    permuted = tokens.copy()
+    sc = permuted[:, :, 4]
+    vs = (sc >= 0) & mask
+    sc[vs] = perm[sc[vs].astype(np.int64)]
+    rng = np.random.default_rng(77)
+    for b in range(permuted.shape[0]):
+        nv = int(mask[b].sum())
+        permuted[b, :nv] = permuted[b, rng.permutation(nv)]
+
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0, encoding="prox").eval()
+        with torch.inference_mode():
+            o1 = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+            o2 = model(torch.from_numpy(permuted), torch.from_numpy(mask))
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-5, rtol=1e-5)
+        if "pred_log_dist" in o1:
+            inv_perm = np.argsort(perm)
+            c1, c2 = np.zeros((4, 5)), np.zeros((4, 5))
+            for b in range(4):
+                for out, tgt, mp in ((o1, c1, None), (o2, c2, inv_perm)):
+                    lm = out["latest_ct_mask"][b].numpy()
+                    for sv, val in zip(out["slot"][b].numpy()[lm], out["pred_log_dist"][b].numpy()[lm]):
+                        tgt[b, sv if mp is None else mp[sv]] = val
+            np.testing.assert_allclose(c1, c2, atol=1e-5, rtol=1e-5)
+
+    # 3. Padding invariance
+    pad_tok = np.full((tokens.shape[0], 5, tokens.shape[2]), 1e5, dtype=np.float32)
+    pad_tok[:, 0, :] = np.nan
+    ext_tok = np.concatenate([tokens, pad_tok], axis=1)
+    ext_mask = np.concatenate([mask, np.zeros((tokens.shape[0], 5), dtype=bool)], axis=1)
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0, encoding="prox").eval()
+        with torch.inference_mode():
+            o1 = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+            o2 = model(torch.from_numpy(ext_tok), torch.from_numpy(ext_mask))
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o1[k], o2[k], atol=1e-5, rtol=1e-5)
+
+    # 4. Public-only deployment (no privileged.npz)
+    lengths = mask.sum(axis=1)
+    flat = np.concatenate([tokens[b, : lengths[b]] for b in range(4)], axis=0)
+    offsets = np.r_[0, lengths.cumsum()]
+    np.save(tmp_path / "tokens.npy", flat)
+    np.save(tmp_path / "offsets.npy", offsets)
+    pub_tok, pub_mask = load_batch(tmp_path, [0, 1, 2, 3])
+    for cls in (EventSetDirect, AsyncTransDirect, AsyncTransPrivBelief):
+        model = cls(d_model=32, n_layers=2, n_heads=4, dropout=0.0, encoding="prox").eval()
+        with torch.inference_mode():
+            out = model(torch.from_numpy(pub_tok), torch.from_numpy(pub_mask))
+        bp = torch.softmax(out["belief_logits"], dim=-1)
+        rp = torch.sigmoid(out["risk_logit"])
+        assert torch.isfinite(bp).all() and torch.isfinite(rp).all()
+        torch.testing.assert_close(bp.sum(dim=-1), torch.ones(4))
+
+
+def test_prox_cross_layer_monotonicity():
+    base, mask = _make_synthetic_batch(batch_size=1, length=6, seed=42)
+    mask[:] = True
+    base[0, :, 11] = 1.0  # xy_valid
+    base[0, :, 13] = 0.25  # close to A
+
+    def _encode_b(dist_b):
+        arr = base.copy()
+        arr[0, :, 14] = dist_b
+        return prepare_token_inputs(torch.from_numpy(arr), torch.from_numpy(mask), encoding="prox")
+
+    f_onsite = _encode_b(0.0)
+    f_far = _encode_b(5.0)
+    f_unreach = _encode_b(-1.0)
+
+    c_l1_far = float((f_unreach["cont"] - f_far["cont"]).abs().mean())
+    c_l1_on = float((f_unreach["cont"] - f_onsite["cont"]).abs().mean())
+    r_l1_far = float((f_unreach["rel_feats"] - f_far["rel_feats"]).abs().mean())
+    r_l1_on = float((f_unreach["rel_feats"] - f_onsite["rel_feats"]).abs().mean())
+
+    assert c_l1_far < c_l1_on
+    assert c_l1_far < 0.25
+    assert r_l1_far < r_l1_on
+    assert r_l1_far < 0.25
+
+
+def test_legacy_log1p_param_parity():
+    expected = {"m1": 218310, "m2": 331170, "m3": 336835, "m3_nodist": 331650}
+    for name, exp_cnt in expected.items():
+        m = build_model(name, 96, 3, 4, 0.1)
+        assert count_parameters(m) == exp_cnt
+
+
+def test_prox_v2_invariances_and_spawn_scale_invariance():
+    torch.manual_seed(41)
+    tokens, mask = _make_synthetic_batch(batch_size=4, length=16, seed=456)
+    mask[:, :8] = True
+
+    # 1. Spawn/nearest scale invariance (ct, t, nearest * 2.0 leaves prox_v2 exact)
+    scaled = tokens.copy()
+    scaled[:, :, 15:18] = np.where(scaled[:, :, 15:18] >= 0, scaled[:, :, 15:18] * 2.0, -1.0)
+    f1 = prepare_token_inputs(torch.from_numpy(tokens), torch.from_numpy(mask), encoding="prox_v2")
+    f2 = prepare_token_inputs(torch.from_numpy(scaled), torch.from_numpy(mask), encoding="prox_v2")
+    torch.testing.assert_close(f1["cont"], f2["cont"], atol=1e-6, rtol=1e-6)
+    torch.testing.assert_close(f1["rel_feats"], f2["rel_feats"], atol=1e-6, rtol=1e-6)
+
+    # 2. Cross-layer B=-1 monotonicity
+    base = tokens[:1, :6].copy()
+    m1 = np.ones((1, 6), dtype=bool)
+    base[0, :, 11] = 1.0
+    base[0, :, 13] = 0.25
+    g_on = prepare_token_inputs(torch.from_numpy(np.where(np.arange(20) == 14, 0.0, base)), torch.from_numpy(m1), encoding="prox_v2")
+    g_far = prepare_token_inputs(torch.from_numpy(np.where(np.arange(20) == 14, 5.0, base)), torch.from_numpy(m1), encoding="prox_v2")
+    g_un = prepare_token_inputs(torch.from_numpy(np.where(np.arange(20) == 14, -1.0, base)), torch.from_numpy(m1), encoding="prox_v2")
+    assert float((g_un["cont"] - g_far["cont"]).abs().mean()) < float((g_un["cont"] - g_on["cont"]).abs().mean())
+
+    # 3. XYZ, slot permutation, padding invariances across M1/M2/M3_decoupled
+    bad_xyz = tokens.copy()
+    bad_xyz[:, :, 8:11] = 8e5
+    perm = np.array([4, 2, 0, 3, 1], dtype=np.int64)
+    permuted = tokens.copy()
+    sc = permuted[:, :, 4]
+    vs = (sc >= 0) & mask
+    sc[vs] = perm[sc[vs].astype(np.int64)]
+    pad_tok = np.full((tokens.shape[0], 4, tokens.shape[2]), np.nan, dtype=np.float32)
+    ext_tok = np.concatenate([tokens, pad_tok], axis=1)
+    ext_mask = np.concatenate([mask, np.zeros((tokens.shape[0], 4), dtype=bool)], axis=1)
+
+    for mname in ("m1", "m2", "m3", "m3_decoupled"):
+        model = build_model(mname, 32, 2, 4, 0.0, encoding="prox_v2").eval()
+        with torch.inference_mode():
+            o = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+            o_xyz = model(torch.from_numpy(bad_xyz), torch.from_numpy(mask))
+            o_perm = model(torch.from_numpy(permuted), torch.from_numpy(mask))
+            o_pad = model(torch.from_numpy(ext_tok), torch.from_numpy(ext_mask))
+        for k in ("belief_logits", "cluster_logits", "risk_logit"):
+            torch.testing.assert_close(o[k], o_xyz[k], atol=1e-6, rtol=1e-6)
+            torch.testing.assert_close(o[k], o_perm[k], atol=1e-5, rtol=1e-5)
+            torch.testing.assert_close(o[k], o_pad[k], atol=1e-5, rtol=1e-5)
+
+
+def test_m3_decoupled_zero_backbone_risk_grad():
+    torch.manual_seed(53)
+    tokens, mask = _make_synthetic_batch(batch_size=3, length=12, seed=789)
+    model = build_model("m3_decoupled", 32, 2, 4, 0.0, encoding="prox_v2")
+    model.zero_grad()
+    out = model(torch.from_numpy(tokens), torch.from_numpy(mask))
+    out["risk_logit"].sum().backward()
+
+    for name, param in model.named_parameters():
+        if name.startswith("risk_head."):
+            assert param.grad is not None and float(param.grad.abs().sum()) > 0.0
+        else:
+            assert param.grad is None or float(param.grad.abs().sum()) == 0.0
+
+
+def test_padded_store_parity():
+    tokens, mask = _make_synthetic_batch(batch_size=5, length=14, seed=2026)
+    lengths = mask.sum(axis=1)
+    flat = np.concatenate([tokens[b, : lengths[b]] for b in range(5)], axis=0)
+    offsets = np.r_[0, lengths.cumsum()]
+    store = build_padded_store(flat, offsets)
+    for sub in ([0, 2, 4], [4, 1], [0, 1, 2, 3, 4]):
+        x1, m1 = make_batch(flat, offsets, np.asarray(sub))
+        x2, m2 = slice_padded(store, sub)
+        np.testing.assert_array_equal(m1, m2)
+        np.testing.assert_array_equal(x1, x2)

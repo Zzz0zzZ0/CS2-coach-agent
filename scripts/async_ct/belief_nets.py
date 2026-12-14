@@ -4,15 +4,25 @@ from torch import nn
 import torch.nn.functional as F
 
 CONT_DIM = 20
+CONT_DIM_PROX = 26
+CONT_DIM_PROX_V2 = 22
 REL_DIM = 9
 
 
-def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
+def _cont_dim_for_encoding(encoding: str) -> int:
+    dims = {"log1p": CONT_DIM, "prox": CONT_DIM_PROX, "prox_v2": CONT_DIM_PROX_V2}
+    if encoding not in dims:
+        raise ValueError(f"Unknown encoding: {encoding}")
+    return dims[encoding]
+
+
+def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor, encoding: str = "log1p"):
     """Build strictly map-invariant, slot-permutation-safe features from public tokens [B, L, 20].
 
     Never reads raw coordinate columns 8, 9, 10 (x, y, z) and never encodes column 4 (slot) as a node feature.
     Column 4 is used solely to build the symmetric same-slot pairwise relation bias and latest_ct_mask.
     """
+    _cont_dim_for_encoding(encoding)
     mask = mask.bool()
     # Zero out padded slots immediately so arbitrary junk/NaN in ~mask cannot leak.
     safe = torch.where(mask.unsqueeze(-1), tokens.float(), torch.zeros_like(tokens, dtype=torch.float32))
@@ -26,6 +36,7 @@ def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
     ct_dead = safe[..., 6]
     t_dead = safe[..., 7]
     # Columns 8, 9, 10 (raw x, y, z) are intentionally untouched.
+    xy_valid = (safe[..., 11] > 0.5).float()
     topo = safe[..., 13:18]  # A, B, ct, t, nearest (-1 if invalid)
     frame_age = safe[..., 19]  # -1 if invalid
 
@@ -40,11 +51,47 @@ def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
         ct_dead.clamp(0.0, 5.0) / 5.0,
         t_dead.clamp(0.0, 5.0) / 5.0,
     ]
-    for k in range(5):
-        vk = topo[..., k]
-        valid_k = (vk >= 0.0).float()
-        cont_list.append(torch.log1p(vk.clamp(0.0, 10.0)) * valid_k)
-        cont_list.append(valid_k)
+    if encoding == "log1p":
+        for k in range(5):
+            vk = topo[..., k]
+            valid_k = (vk >= 0.0).float()
+            cont_list.append(torch.log1p(vk.clamp(0.0, 10.0)) * valid_k)
+            cont_list.append(valid_k)
+    elif encoding == "prox":
+        cont_list.append(xy_valid)
+        zeros = torch.zeros_like(age)
+        for k in range(5):
+            vk = topo[..., k]
+            valid_k = vk >= 0.0
+            vk_c = vk.clamp(0.0, 20.0)
+            cont_list.append(torch.where(valid_k, torch.exp(-vk_c / 0.38), zeros))
+            cont_list.append(torch.where(valid_k, torch.exp(-vk_c / 1.00), zeros))
+            cont_list.append(torch.where(valid_k, 1.0 / (1.0 + vk_c), zeros))
+    else:
+        cont_list.append(xy_valid)
+        zeros = torch.zeros_like(age)
+        for k in (0, 1):
+            vk = topo[..., k]
+            valid_k = vk >= 0.0
+            vk_c = vk.clamp(0.0, 20.0)
+            cont_list.append(torch.where(valid_k, torch.exp(-vk_c / 0.38), zeros))
+            cont_list.append(torch.where(valid_k, torch.exp(-vk_c / 1.00), zeros))
+            cont_list.append(torch.where(valid_k, 1.0 / (1.0 + vk_c), zeros))
+        d_ct = topo[..., 2]
+        d_t = topo[..., 3]
+        denom = (d_ct + d_t).clamp(min=0.0)
+        ct_ok = (d_ct >= 0.0) & (d_t >= 0.0) & (denom > 1e-6)
+        safe_denom = denom.clamp(min=1e-6)
+        spawn_ratio = torch.where(ct_ok, d_ct / safe_denom, zeros)
+        spawn_signed = torch.where(ct_ok, 2.0 * spawn_ratio - 1.0, zeros)
+        spawn_mid = torch.where(ct_ok, torch.exp(-(spawn_ratio - 0.5).abs() / 0.2), zeros)
+        cont_list.extend([spawn_ratio, spawn_signed, spawn_mid])
+        d_near = topo[..., 4]
+        near_ok = (d_near >= 0.0) & ct_ok
+        near_ratio = (d_near / safe_denom).clamp(0.0, 10.0)
+        cont_list.append(torch.where(near_ok, torch.exp(-near_ratio / 0.15), zeros))
+        cont_list.append(torch.where(near_ok, torch.exp(-near_ratio / 0.40), zeros))
+
     valid_fa = (frame_age >= 0.0).float()
     cont_list.append((frame_age.clamp(0.0, 30.0) / 15.0) * valid_fa)
     cont_list.append(valid_fa)
@@ -61,8 +108,21 @@ def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
     dist_b = topo[..., 1]
     va = (dist_a.unsqueeze(2) >= 0.0) & (dist_a.unsqueeze(1) >= 0.0)
     vb = (dist_b.unsqueeze(2) >= 0.0) & (dist_b.unsqueeze(1) >= 0.0)
-    da_diff = (dist_a.unsqueeze(2) - dist_a.unsqueeze(1)).abs().clamp(0.0, 10.0) * va.float()
-    db_diff = (dist_b.unsqueeze(2) - dist_b.unsqueeze(1)).abs().clamp(0.0, 10.0) * vb.float()
+    if encoding == "log1p":
+        da_diff = (dist_a.unsqueeze(2) - dist_a.unsqueeze(1)).abs().clamp(0.0, 10.0) * va.float()
+        db_diff = (dist_b.unsqueeze(2) - dist_b.unsqueeze(1)).abs().clamp(0.0, 10.0) * vb.float()
+        rel_tail = [da_diff, va.float(), db_diff, vb.float()]
+    else:
+        z_pair = torch.zeros_like(dt)
+        da_diff_c = (dist_a.unsqueeze(2) - dist_a.unsqueeze(1)).abs().clamp(0.0, 10.0)
+        db_diff_c = (dist_b.unsqueeze(2) - dist_b.unsqueeze(1)).abs().clamp(0.0, 10.0)
+        da_sum_c = dist_a.unsqueeze(2).clamp(0.0, 10.0) + dist_a.unsqueeze(1).clamp(0.0, 10.0)
+        db_sum_c = dist_b.unsqueeze(2).clamp(0.0, 10.0) + dist_b.unsqueeze(1).clamp(0.0, 10.0)
+        sim_a = torch.where(va, torch.exp(-da_diff_c / 0.5), z_pair)
+        co_a = torch.where(va, torch.exp(-da_sum_c / 0.76), z_pair)
+        sim_b = torch.where(vb, torch.exp(-db_diff_c / 0.5), z_pair)
+        co_b = torch.where(vb, torch.exp(-db_sum_c / 0.76), z_pair)
+        rel_tail = [sim_a, co_a, sim_b, co_b]
 
     rel_feats = torch.stack(
         [
@@ -71,10 +131,7 @@ def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
             torch.exp(-abs_dt.clamp(0.0, 60.0) / 5.0),
             (dt > 0.0).float(),
             same_slot,
-            da_diff,
-            va.float(),
-            db_diff,
-            vb.float(),
+            *rel_tail,
         ],
         dim=-1,
     ) * pair_mask.unsqueeze(-1).float()
@@ -97,12 +154,12 @@ def prepare_token_inputs(tokens: torch.Tensor, mask: torch.Tensor):
 class TokenEncoder(nn.Module):
     """Shared node encoder combining event type, subtype, and bounded topological kinematics."""
 
-    def __init__(self, d_model: int = 64, dropout: float = 0.1):
+    def __init__(self, d_model: int = 64, dropout: float = 0.1, cont_dim: int = CONT_DIM):
         super().__init__()
         self.kind_emb = nn.Embedding(4, d_model)
         self.sub_emb = nn.Embedding(4, d_model)
         self.cont_mlp = nn.Sequential(
-            nn.Linear(CONT_DIM, d_model),
+            nn.Linear(cont_dim, d_model),
             nn.GELU(),
             nn.Dropout(dropout),
             nn.Linear(d_model, d_model),
@@ -204,9 +261,10 @@ def _make_head(in_dim: int, hidden: int, out_dim: int, dropout: float):
 class EventSetDirect(nn.Module):
     """M1: Unordered token MLP + Multi-Query Attention Pooling without cross-token self-attention."""
 
-    def __init__(self, d_model: int = 64, n_layers: int = 2, n_heads: int = 4, dropout: float = 0.1):
+    def __init__(self, d_model: int = 64, n_layers: int = 2, n_heads: int = 4, dropout: float = 0.1, encoding: str = "log1p"):
         super().__init__()
-        self.encoder = TokenEncoder(d_model, dropout)
+        self.encoding = encoding
+        self.encoder = TokenEncoder(d_model, dropout, cont_dim=_cont_dim_for_encoding(encoding))
         self.blocks = nn.ModuleList(
             [
                 nn.Sequential(
@@ -226,7 +284,7 @@ class EventSetDirect(nn.Module):
         self.risk_head = _make_head(d_model, d_model, 1, dropout)
 
     def forward(self, tokens: torch.Tensor, mask: torch.Tensor):
-        inp = prepare_token_inputs(tokens, mask)
+        inp = prepare_token_inputs(tokens, mask, encoding=self.encoding)
         h = self.encoder(inp["kind"], inp["subtype"], inp["cont"], inp["mask"])
         m_f = inp["mask"].unsqueeze(-1).float()
         for blk in self.blocks:
@@ -242,9 +300,10 @@ class EventSetDirect(nn.Module):
 class AsyncTransDirect(nn.Module):
     """M2: Relational-Bias Asynchronous Transformer with independent direct prediction heads."""
 
-    def __init__(self, d_model: int = 64, n_layers: int = 2, n_heads: int = 4, dropout: float = 0.1):
+    def __init__(self, d_model: int = 64, n_layers: int = 2, n_heads: int = 4, dropout: float = 0.1, encoding: str = "log1p"):
         super().__init__()
-        self.encoder = TokenEncoder(d_model, dropout)
+        self.encoding = encoding
+        self.encoder = TokenEncoder(d_model, dropout, cont_dim=_cont_dim_for_encoding(encoding))
         self.layers = nn.ModuleList([RelationalTransformerLayer(d_model, n_heads, dropout) for _ in range(n_layers)])
         self.pool = MultiQueryAttentionPool(d_model, n_queries=4, dropout=dropout)
         self.belief_head = _make_head(d_model, d_model, 3, dropout)
@@ -252,7 +311,7 @@ class AsyncTransDirect(nn.Module):
         self.risk_head = _make_head(d_model, d_model, 1, dropout)
 
     def forward(self, tokens: torch.Tensor, mask: torch.Tensor):
-        inp = prepare_token_inputs(tokens, mask)
+        inp = prepare_token_inputs(tokens, mask, encoding=self.encoding)
         h = self.encoder(inp["kind"], inp["subtype"], inp["cont"], inp["mask"])
         for layer in self.layers:
             h = layer(h, inp["mask"], inp["rel_feats"], inp["pair_kind"])
@@ -275,11 +334,13 @@ class AsyncTransPrivBelief(nn.Module):
         dropout: float = 0.1,
         use_dist_head: bool = True,
         detach_bottleneck: bool = False,
+        encoding: str = "log1p",
     ):
         super().__init__()
+        self.encoding = encoding
         self.use_dist_head = use_dist_head
         self.detach_bottleneck = detach_bottleneck
-        self.encoder = TokenEncoder(d_model, dropout)
+        self.encoder = TokenEncoder(d_model, dropout, cont_dim=_cont_dim_for_encoding(encoding))
         self.layers = nn.ModuleList([RelationalTransformerLayer(d_model, n_heads, dropout) for _ in range(n_layers)])
         self.pool = MultiQueryAttentionPool(d_model, n_queries=4, dropout=dropout)
 
@@ -309,7 +370,7 @@ class AsyncTransPrivBelief(nn.Module):
         return torch.stack([min_d, mean_d, max_d, softmin_d, alive_frac], dim=-1)
 
     def forward(self, tokens: torch.Tensor, mask: torch.Tensor):
-        inp = prepare_token_inputs(tokens, mask)
+        inp = prepare_token_inputs(tokens, mask, encoding=self.encoding)
         h = self.encoder(inp["kind"], inp["subtype"], inp["cont"], inp["mask"])
         for layer in self.layers:
             h = layer(h, inp["mask"], inp["rel_feats"], inp["pair_kind"])
@@ -320,7 +381,7 @@ class AsyncTransPrivBelief(nn.Module):
 
         belief_prob = torch.softmax(belief_logits, dim=-1)
         cluster_prob = torch.sigmoid(cluster_logits)
-        parts = [h_pool]
+        parts = [h_pool.detach() if self.detach_bottleneck else h_pool]
 
         out = {
             "belief_logits": belief_logits,
