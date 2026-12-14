@@ -10,7 +10,7 @@ from .ladder import OUT
 ARMS = ("A","B1","local","map","C")
 
 
-def evaluate(g, events, draws):
+def evaluate(g, events, draws, arms=ARMS):
     e = np.searchsorted(events, g.event_id)
     w = 1/g.groupby("match_id").match_id.transform("size").to_numpy()
     def total(v):
@@ -20,7 +20,7 @@ def evaluate(g, events, draws):
     y = counts/counts.sum(1,keepdims=True)
     r = g.risk.to_numpy()
     result = {}
-    for arm in ARMS:
+    for arm in arms:
         def auc(truth, pred):
             return resampled_auc(g.assign(y15=truth), pred, events, draws)
         q = g[arm+"_risk"].to_numpy()

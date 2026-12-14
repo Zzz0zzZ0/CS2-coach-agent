@@ -13,7 +13,6 @@ from sklearn.preprocessing import StandardScaler
 
 from .common import DEV, MAPS, load, require, save, sha
 from .cohort import folds
-from .d1_model import schedule
 
 ROOT = DEV / "ready"
 OUT = DEV / "d1"
@@ -84,6 +83,7 @@ def baselines(rows, raw, split):
 
 
 def pack(rows, raw, split):
+    from .d1_model import schedule
     ids = np.flatnonzero((rows.year < 2025) & (rows.y15 >= 0))
     ids = np.random.default_rng(42).permutation(ids)
     index = np.full(len(rows), -1, dtype=int)

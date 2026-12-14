@@ -138,7 +138,7 @@ def binary(x, y, test):
     return m.predict_proba(test)[:,1]
 
 
-def run():
+def run(consumer=None):
     root = DEV/"ready"
     require(sha(root/"manifest.json") == HASH, "manifest")
     receipt = load(root/"manifest.json")
@@ -154,11 +154,12 @@ def run():
     own, u = utility()
     early = read("snapshot","positions").merge(read("snapshot","round_slots"),
                 on=KEY+["steamid","side"],validate="m:1").merge(rows[KEY+["rid"]],on=KEY)
-    OUT.mkdir(exist_ok=True)
-    require(set(OUT.iterdir()) <= {OUT/"pred40.parquet"}, "output already populated")
+    if consumer is None:
+        OUT.mkdir(exist_ok=True)
+        require(set(OUT.iterdir()) <= {OUT/"pred40.parquet"}, "output already populated")
 
     def visit(t, good, yes, prior, late):
-        if (OUT/f"pred{t}.parquet").exists():
+        if consumer is None and (OUT/f"pred{t}.parquet").exists():
             return
         valid = rows[rows.rid.isin(good)].reset_index(drop=True).copy()
         valid["row"] = valid.rid
@@ -190,6 +191,10 @@ def run():
         print("missing history", (~np.isfinite(base)).any(1).sum(), flush=True)
         pub = public(prior, valid, t)
         require(not pub[valid.quiet].any(), "silent history")
+        if consumer is not None:
+            consumer(t,valid,split,lookup,early,late,prior,a,u,anchors,ct,live,enemy,mask,
+                     base,pub,design(f,valid,anchors)["oracle"][:,15:])
+            return
         local, full = world(u,t,valid,ct,live,anchors)
         valid["local"] = local.any(1)
         valid["full"] = full.any(1)

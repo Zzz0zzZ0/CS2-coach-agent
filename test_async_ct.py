@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-import torch
+torch = pytest.importorskip("torch")
 
 from scripts.async_ct.model import BeliefRisk, encode, query
 from scripts.topo_utility.cohort import folds

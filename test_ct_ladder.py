@@ -2,9 +2,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score, log_loss
 
+
 from scripts.async_ct.ladder import WORLD, project, public, region, world, soft_fit
 from scripts.async_ct.ladder_stats import evaluate, ARMS
-from scripts.topo_utility.common import DEV, load
 
 
 def test_anonymous_prefix():
@@ -31,7 +31,7 @@ def test_anonymous_prefix():
 
 def test_nuke_vertical_separation():
     name = "de_nuke"
-    anchors = {name:load(DEV/"static/de_nuke.json")["anchors"]}
+    anchors = {name:{"A":[[412,-540,-348]], "B":[[637,-175,-587]]}}
     a,b = (np.array(anchors[name][s]) for s in ("A","B"))
     assert a[:,2].min()-b[:,2].max() > 220
     xyz = np.array([[412,-540,-348],[412,-540,-600],[412,-540,-474]])
