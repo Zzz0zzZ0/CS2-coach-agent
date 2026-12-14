@@ -78,7 +78,7 @@ def design(frames, valid, anchors):
     return {"ct":mats[0], "oracle":np.column_stack(mats+[distances])}
 
 
-def run(strict=False):
+def run(strict=False, visitor=None, times=TIMES):
     require(sha(ROOT/"manifest.json") == HASH, "D0")
     receipt = load(ROOT/"manifest.json")
     require(load(DEV/"snapshot/manifest.json") == receipt["snapshot"], "source")
@@ -125,7 +125,7 @@ def run(strict=False):
                         for l,h in zip([-1,20,30,40,55,70,90],[20,30,40,55,70,90,np.inf])]
     print(report["first"],report["plant"],flush=True)
     predictions = {}
-    for t in TIMES:
+    for t in times:
         f = frames[frames.t == t] if t == 20 else late[late.t == t]
         y = future(kills,rows,t)
         if t == 20:
@@ -153,6 +153,9 @@ def run(strict=False):
         split = folds(rows.assign(y15=y.where(use,-1)))
         lookup = np.full(len(rows),-1)
         lookup[use] = np.arange(len(valid))
+        if visitor is not None:
+            visitor(t, rows, valid, split, lookup, frames, late, anchors)
+            continue
         x = design(f,valid,anchors)
         info = dict(at_risk=int((eligible & dev).sum()), n=int((use & dev).sum()),
                     bad_frame=int((dev & eligible & ~ok).sum()), unknown=int((dev & ok & y.lt(0)).sum()),
@@ -181,6 +184,8 @@ def run(strict=False):
         info["means"] = [float(np.mean([v[k] for v in info["maps"].values()])) for k in x]
         report["times"][t] = info
         print(t,info["n"],info["means"],info["stats"]["interval"],flush=True)
+    if visitor is not None:
+        return
     out = DEV/("dynamic_strict" if strict else "dynamic")
     out.mkdir(exist_ok=False)
     save(out/"report.json",report)
