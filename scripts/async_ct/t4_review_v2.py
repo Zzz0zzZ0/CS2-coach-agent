@@ -47,17 +47,18 @@ def import_results(paths, folder_root=OUT, models=MODELS):
     require(present == expected_names, f"missing runs: {sorted(expected_names - present)}")
 
 
-def collect(folder_root=OUT, models=MODELS, replay_dir=OUT, replay_name="replay.csv"):
+def collect(folder_root=OUT, models=MODELS, replay_dir=OUT, replay_name="replay.csv", t=40):
     digest = sha(folder_root / "data.zip")
-    x, off, folds, sup = unpack(folder_root / "data.zip", digest)
-    meta = pd.read_parquet(ROOT / "40/meta.parquet")
+    x, off, folds, sup = unpack(folder_root / "data.zip", digest, {40: 56517, 55: 46776}[t])
+    meta = pd.read_parquet(ROOT / str(t) / "meta.parquet")
     rows = meta[meta.year.eq(2025)].copy()
     cols = ["A", "B", "other"]
     rows[cols] = sup["counts"][rows.index]
     rows["risk"] = sup["risk"][rows.index]
     rows["id"] = rows.index
     rows = rows.set_index("rid").sort_index()
-    for folder, arms in (("cat_tokens", ("tok_only", "tok_plus")), ("cat", ("local",))):
+    legacy = (("cat_tokens", ("tok_only", "tok_plus")), ("cat", ("local",)))
+    for folder, arms in (legacy if t == 40 else ()):
         f = pd.read_parquet(ROOT / folder / "pred40.parquet")
         f = f[f.year.eq(2025)].set_index("rid").sort_index()
         pd.testing.assert_frame_equal(

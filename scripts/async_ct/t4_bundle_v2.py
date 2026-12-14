@@ -33,7 +33,7 @@ CONFIG = dict(
 )
 
 
-def unpack(file, expected):
+def unpack(file, expected, expected_rows=56517):
     if hashlib.sha256(Path(file).read_bytes()).hexdigest() != expected:
         raise ValueError("package checksum")
     with zipfile.ZipFile(file) as z:
@@ -47,7 +47,7 @@ def unpack(file, expected):
             sup = dict(a)
     n = len(off) - 1
     if (
-        n != 56517
+        n != expected_rows
         or x.shape != (off[-1], 20)
         or off[0]
         or np.any(np.diff(off) <= 0)
@@ -60,13 +60,14 @@ def unpack(file, expected):
 
 
 PILOT_KEY = "f4_m3_42"
+EXPECTED_ROWS = 56517
 
 
 def launch(file, digest, pilot=True, seeds=(42, 0, 1)):
     dev = torch.device("cuda")
     if not torch.cuda.is_available() or "T4" not in torch.cuda.get_device_name():
         raise RuntimeError("T4 required")
-    tokens, off, folds, sup = unpack(file, digest)
+    tokens, off, folds, sup = unpack(file, digest, EXPECTED_ROWS)
     store = build_padded_store(tokens, off)
     del tokens
     args = SimpleNamespace(**CONFIG)
@@ -130,7 +131,7 @@ def launch(file, digest, pilot=True, seeds=(42, 0, 1)):
                 )
 
 
-def notebook(code, digest, out, models, pilot_key):
+def notebook(code, digest, out, models, pilot_key, t):
     """Chrome Colab notebook containing self-contained code and data SHA-256 verification."""
     cells = [
         """from google.colab import files, runtime
@@ -169,14 +170,17 @@ files.download('results.zip')""",
             for c in cells
         ],
     )
-    (out / ("belief40_prox_v2.ipynb" if models == MODELS else "belief40_aux.ipynb")).write_text(json.dumps(nb), encoding="utf8")
+    name = f"belief{t}_prox_v2.ipynb" if len(models) > 1 else "belief40_aux.ipynb"
+    (out / name).write_text(json.dumps(nb), encoding="utf8")
 
 
-def prepare(out=OUT, models=MODELS):
+def prepare(out=OUT, models=MODELS, t=40, *, verify_only=False):
+    require(t in (40, 55), "unsupported horizon")
+    expected_rows = {40: 56517, 55: 46776}[t]
     pilot_key = "f4_m3_42" if models == MODELS else "f4_m3_aux_only_42"
-    src = ROOT / "40"
-    u3d_tok_path = ROOT / "40_u3d" / "tokens.npy"
-    require(u3d_tok_path.exists(), "missing 40_u3d/tokens.npy")
+    src = ROOT / str(t)
+    u3d_tok_path = ROOT / f"{t}_u3d" / "tokens.npy"
+    require(u3d_tok_path.exists(), str(u3d_tok_path))
     meta = pd.read_parquet(src / "meta.parquet")
     require(meta.year.isin([2023, 2024, 2025]).all(), "years")
     split = json.loads((src / "folds.json").read_text())
@@ -195,8 +199,12 @@ def prepare(out=OUT, models=MODELS):
             require(not (a & b or b & c or a & c), "overlap")
         folds.append(part)
 
+    dev_ids = sorted(i for part in folds for i in part["development"])
+    require(dev_ids == meta.index[meta.year.eq(2025)].tolist(), "development coverage")
     out.mkdir(exist_ok=True)
     file = out / "data.zip"
+    if verify_only:
+        require(file.is_file(), "original data.zip required")
     if not file.exists():
         x = np.load(u3d_tok_path)
         x[:, 8:11] = 0
@@ -212,7 +220,7 @@ def prepare(out=OUT, models=MODELS):
             z.writestr("privileged.npz", buf.getvalue())
 
     digest = sha(file)
-    x, off, idx, sup = unpack(file, digest)
+    x, off, idx, sup = unpack(file, digest, expected_rows)
     require(idx == folds, "folds")
     original = np.load(u3d_tok_path, mmap_mode="r")
     for j in set(range(20)) - {8, 9, 10}:
@@ -222,6 +230,8 @@ def prepare(out=OUT, models=MODELS):
         for k in LABELS:
             np.testing.assert_array_equal(y[k], sup[k])
 
+    if verify_only:
+        return
     source = Path(train.__file__).read_text(encoding="utf8")
     code = "\n".join(
         [
@@ -229,7 +239,7 @@ def prepare(out=OUT, models=MODELS):
             "from pathlib import Path",
             "from types import SimpleNamespace",
             Path(__file__).with_name("belief_nets.py").read_text(encoding="utf8"),
-            f"COLUMNS={COLUMNS!r}\nLABELS={LABELS!r}\nMODELS={models!r}\nPILOT_KEY={pilot_key!r}\nCONFIG={CONFIG!r}",
+            f"EXPECTED_ROWS={expected_rows}\nCOLUMNS={COLUMNS!r}\nLABELS={LABELS!r}\nMODELS={models!r}\nPILOT_KEY={pilot_key!r}\nCONFIG={CONFIG!r}",
             inspect.getsource(batch),
             "make_batch=batch",
             source[source.index("def _binary_auc") : source.index("def train_fold")],
@@ -242,7 +252,7 @@ def prepare(out=OUT, models=MODELS):
         script = f"PILOT={mode == 'pilot'}\n" + code
         compile(script, mode, "exec")
         (out / (mode + ".py")).write_text(script, encoding="utf8")
-    notebook(code, digest, out, models, pilot_key)
+    notebook(code, digest, out, models, pilot_key, t)
     print(file, file.stat().st_size, digest)
     for model in models:
         print(model, train.count_parameters(train.build_model(model, 96, 3, 4, 0.1, encoding="prox_v2")))

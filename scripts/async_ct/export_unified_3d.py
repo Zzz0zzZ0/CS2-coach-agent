@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 
-from scripts.topo_utility.common import DEV, MAPS, load, require, save
+from scripts.topo_utility.common import DEV, MAPS, load, require, save, sha
 from .export_v1 import ROOT
 from .ladder_stats import evaluate
 from .stream import topology
@@ -22,12 +22,18 @@ def build_unified_3d(src_dir: Path = ROOT / "40", dst_dir: Path = ROOT / "40_u3d
         print(f"Already exists: {out_path}")
         return np.load(out_path, mmap_mode="r"), load(rec_path)
 
+    require(not out_path.exists(), "partial export")
+    sources = ("tokens.npy", "privileged.npz")
+    hashes = {k: sha(src_dir / k) for k in sources}
     orig = np.load(src_dir / "tokens.npy")
     offsets = np.load(src_dir / "offsets.npy")
     meta = pd.read_parquet(src_dir / "meta.parquet")
     anchors = {name: load(DEV / "static" / f"{name}.json")["anchors"] for name in MAPS}
 
     lengths = np.diff(offsets)
+    require(set(meta.year.unique()) == {2023, 2024, 2025}, "development only")
+    require(len(meta) == len(lengths) and offsets[0] == 0 and offsets[-1] == len(orig)
+            and lengths.min() > 0 and set(meta.map_name) == set(MAPS), "token alignment")
     rows = np.repeat(np.arange(len(meta), dtype=np.int64), lengths)
     map_names = meta["map_name"].to_numpy()[rows]
 
@@ -62,10 +68,20 @@ def build_unified_3d(src_dir: Path = ROOT / "40", dst_dir: Path = ROOT / "40_u3d
 
         per_map[name] = len(sel)
 
-    require(np.isfinite(new_tok).all(), "Non-finite entries in 40_u3d/tokens.npy")
+    require(np.isfinite(new_tok).all(), "Non-finite entries in unified tokens")
+    unchanged = [j for j in range(orig.shape[1]) if j not in (13, 14)]
+    other = max(float(abs(orig[:, j] - new_tok[:, j]).max()) for j in unchanged)
+    non_nuke = map_names != "de_nuke"
+    require(other == max_diff_non_nuke == 0 and np.array_equal(orig[non_nuke], new_tok[non_nuke]),
+            "only Nuke A/B columns may change")
     np.save(out_path, new_tok)
+    require(all(sha(src_dir / k) == hashes[k] for k in sources), "source changed")
 
     receipt = {
+        "source_sha256": hashes, "output_sha256": sha(out_path),
+        "years": sorted(map(int, meta.year.unique())), "max_diff_non_ab": other,
+        "windows": len(meta), "length_mean": float(lengths.mean()),
+        "length_p99": float(np.percentile(lengths, 99)), "length_max": int(lengths.max()),
         "source": str(src_dir / "tokens.npy"),
         "rows": int(new_tok.shape[0]),
         "max_diff_non_nuke": max_diff_non_nuke,
