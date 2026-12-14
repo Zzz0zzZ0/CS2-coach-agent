@@ -46,7 +46,9 @@ def set_seed(seed: int):
         torch.cuda.manual_seed_all(seed)
 
 
-def build_model(model_name: str, d_model: int, n_layers: int, n_heads: int, dropout: float, encoding: str = "log1p"):
+def build_model(
+    model_name: str, d_model: int, n_layers: int, n_heads: int, dropout: float, encoding: str = "log1p", extra_dim: int = 0
+):
     if model_name == "m1":
         return EventSetDirect(d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, encoding=encoding)
     if model_name == "m2":
@@ -55,6 +57,13 @@ def build_model(model_name: str, d_model: int, n_layers: int, n_heads: int, drop
         return AsyncTransPrivBelief(
             d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, use_dist_head=True,
             encoding=encoding, aux_only=model_name == "m3_aux_only"
+        )
+    if model_name == "m3_aux_only_plus":
+        if extra_dim <= 0:
+            raise ValueError("m3_aux_only_plus requires extra_dim > 0")
+        return AsyncTransPrivBelief(
+            d_model=d_model, n_layers=n_layers, n_heads=n_heads, dropout=dropout, use_dist_head=True,
+            encoding=encoding, aux_only=True, extra_dim=extra_dim
         )
     if model_name == "m3_nodist":
         return AsyncTransPrivBelief(
@@ -127,7 +136,7 @@ def _compute_losses(out, yb, yc, yr, yd, ydv, task: str, use_dist: bool):
 
 
 @torch.inference_mode()
-def predict_indices(model, tokens, offsets, indices, batch_size: int, device: torch.device):
+def predict_indices(model, tokens, offsets, indices, batch_size: int, device: torch.device, extra=None):
     model.eval()
     n = len(indices)
     belief_p = np.zeros((n, 3), dtype=np.float64)
@@ -136,7 +145,14 @@ def predict_indices(model, tokens, offsets, indices, batch_size: int, device: to
     for start in range(0, n, batch_size):
         sub = indices[start : start + batch_size]
         x_np, m_np = _fetch_batch(tokens, offsets, sub)
-        out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
+        if extra is not None:
+            out = model(
+                _to_device(x_np, device),
+                torch.as_tensor(m_np, dtype=torch.bool, device=device),
+                extra=_to_device(extra[sub], device),
+            )
+        else:
+            out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
         end = start + len(sub)
         bp = torch.softmax(out["belief_logits"], dim=-1).cpu().numpy().astype(np.float64)
         belief_p[start:end] = bp / bp.sum(axis=1, keepdims=True)
@@ -146,7 +162,7 @@ def predict_indices(model, tokens, offsets, indices, batch_size: int, device: to
 
 
 @torch.inference_mode()
-def eval_split(model, tokens, offsets, indices, supervision, batch_size: int, device: torch.device, use_dist: bool):
+def eval_split(model, tokens, offsets, indices, supervision, batch_size: int, device: torch.device, use_dist: bool, extra=None):
     model.eval()
     yb_all = supervision["belief"]
     yc_all = supervision["cluster"].astype(np.float32)
@@ -160,7 +176,14 @@ def eval_split(model, tokens, offsets, indices, supervision, batch_size: int, de
     for start in range(0, len(indices), batch_size):
         sub = indices[start : start + batch_size]
         x_np, m_np = _fetch_batch(tokens, offsets, sub)
-        out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
+        if extra is not None:
+            out = model(
+                _to_device(x_np, device),
+                torch.as_tensor(m_np, dtype=torch.bool, device=device),
+                extra=_to_device(extra[sub], device),
+            )
+        else:
+            out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
         _, b_ce, c_bce, r_loss, d_loss = _compute_losses(
             out,
             _to_device(yb_all[sub], device),
@@ -196,11 +219,15 @@ def train_single_head(
     args,
     seed: int,
     device: torch.device,
+    extra=None,
 ):
     set_seed(seed + (1000 if task == "risk" else 0))
     encoding = getattr(args, "encoding", "log1p")
-    model = build_model(model_name, args.d_model, args.n_layers, args.n_heads, args.dropout, encoding=encoding).to(device)
-    use_dist = model_name in ("m3", "m3_decoupled", "m3_aux_only")
+    extra_dim = 0 if extra is None else int(extra.shape[1])
+    model = build_model(
+        model_name, args.d_model, args.n_layers, args.n_heads, args.dropout, encoding=encoding, extra_dim=extra_dim
+    ).to(device)
+    use_dist = model_name in ("m3", "m3_decoupled", "m3_aux_only", "m3_aux_only_plus")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     steps = (len(tr_idx)+args.batch_size-1)//args.batch_size
     warmup = torch.optim.lr_scheduler.LinearLR(opt, start_factor=1/steps, total_iters=max(1,steps-1))
@@ -234,7 +261,14 @@ def train_single_head(
             sub = perm[start : start + args.batch_size]
             x_np, m_np = _fetch_batch(tokens, offsets, sub)
             opt.zero_grad(set_to_none=True)
-            out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
+            if extra is not None:
+                out = model(
+                    _to_device(x_np, device),
+                    torch.as_tensor(m_np, dtype=torch.bool, device=device),
+                    extra=_to_device(extra[sub], device),
+                )
+            else:
+                out = model(_to_device(x_np, device), torch.as_tensor(m_np, dtype=torch.bool, device=device))
             loss, _, _, _, _ = _compute_losses(
                 out,
                 _to_device(yb_all[sub], device),
@@ -250,7 +284,11 @@ def train_single_head(
             opt.step()
             (warmup if epoch == 1 else cosine).step()
 
-        va_m = eval_split(model, tokens, offsets, va_idx, supervision, args.batch_size, device, use_dist)
+        va_m = (
+            eval_split(model, tokens, offsets, va_idx, supervision, args.batch_size, device, use_dist, extra=extra)
+            if extra is not None
+            else eval_split(model, tokens, offsets, va_idx, supervision, args.batch_size, device, use_dist)
+        )
         history.append({"epoch": epoch, "last_lr": used_lr, **va_m})
         if va_m[select_key] < best_val:
             best_val = va_m[select_key]

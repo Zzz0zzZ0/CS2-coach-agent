@@ -336,14 +336,18 @@ class AsyncTransPrivBelief(nn.Module):
         detach_bottleneck: bool = False,
         encoding: str = "log1p",
         aux_only: bool = False,
+        extra_dim: int = 0,
     ):
         super().__init__()
         self.encoding = encoding
         self.use_dist_head = use_dist_head
         self.detach_bottleneck = detach_bottleneck
         self.aux_only = aux_only
+        self.extra_dim = int(extra_dim)
         if aux_only and (detach_bottleneck or not use_dist_head):
             raise ValueError("aux-only requires full supervision and connected pool")
+        if self.extra_dim < 0 or (self.extra_dim > 0 and not aux_only):
+            raise ValueError("extra_dim > 0 is only supported with aux_only=True")
         self.encoder = TokenEncoder(d_model, dropout, cont_dim=_cont_dim_for_encoding(encoding))
         self.layers = nn.ModuleList([RelationalTransformerLayer(d_model, n_heads, dropout) for _ in range(n_layers)])
         self.pool = MultiQueryAttentionPool(d_model, n_queries=4, dropout=dropout)
@@ -353,9 +357,20 @@ class AsyncTransPrivBelief(nn.Module):
         self.dist_head = _make_head(d_model, d_model // 2, 1, dropout) if use_dist_head else None
 
         bottleneck_dim = d_model + 5 + (5 if use_dist_head else 0)
-        # Swap input and hidden widths to match the capacity of the full risk head.
-        widths = (d_model, bottleneck_dim) if aux_only else (bottleneck_dim, d_model)
-        self.risk_head = _make_head(*widths, 1, dropout)
+        if self.extra_dim > 0:
+            self.extra_enc = nn.Sequential(
+                nn.Linear(self.extra_dim, 64),
+                nn.GELU(),
+                nn.Dropout(dropout),
+                nn.Linear(64, 32),
+                nn.LayerNorm(32),
+            )
+            self.risk_head = _make_head(d_model + 32, bottleneck_dim, 1, dropout)
+        else:
+            self.extra_enc = None
+            # Swap input and hidden widths to match the capacity of the full risk head.
+            widths = (d_model, bottleneck_dim) if aux_only else (bottleneck_dim, d_model)
+            self.risk_head = _make_head(*widths, 1, dropout)
 
     @staticmethod
     def aggregate_ct_threat(pred_log_dist: torch.Tensor, latest_ct_mask: torch.Tensor):
@@ -375,7 +390,7 @@ class AsyncTransPrivBelief(nn.Module):
         alive_frac = cnt / 5.0
         return torch.stack([min_d, mean_d, max_d, softmin_d, alive_frac], dim=-1)
 
-    def forward(self, tokens: torch.Tensor, mask: torch.Tensor):
+    def forward(self, tokens: torch.Tensor, mask: torch.Tensor, extra: torch.Tensor = None):
         inp = prepare_token_inputs(tokens, mask, encoding=self.encoding)
         h = self.encoder(inp["kind"], inp["subtype"], inp["cont"], inp["mask"])
         for layer in self.layers:
@@ -411,7 +426,13 @@ class AsyncTransPrivBelief(nn.Module):
             else:
                 parts.extend([belief_prob, cluster_prob])
 
-        out["risk_logit"] = self.risk_head(h_pool if self.aux_only else torch.cat(parts, dim=-1)).squeeze(-1)
+        if self.extra_dim > 0:
+            if extra is None or extra.ndim != 2 or extra.shape != (tokens.shape[0], self.extra_dim):
+                raise ValueError(f"Expected extra of shape ({tokens.shape[0]}, {self.extra_dim})")
+            risk_in = torch.cat([h_pool, self.extra_enc(extra.float())], dim=-1)
+            out["risk_logit"] = self.risk_head(risk_in).squeeze(-1)
+        else:
+            out["risk_logit"] = self.risk_head(h_pool if self.aux_only else torch.cat(parts, dim=-1)).squeeze(-1)
         return out
 
 
