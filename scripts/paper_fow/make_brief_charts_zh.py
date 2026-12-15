@@ -84,8 +84,8 @@ def build_zh_fig1():
             "xlabel": "风险排序准度变化 ΔAUROC（正值代表更准）",
             "metric": "auc",
             "items": [
-                ("40秒：训练期加辅助 vs 直接硬学", "m3_aux_only-m2", "6", dev_40, conf_40),
-                ("55秒：训练期加辅助 vs 直接硬学", "m3_aux_only-m2", "6", dev_55, conf_55),
+                ("40秒：训练期加辅助 vs 无辅助序列", "m3_aux_only-m2", "6", dev_40, conf_40),
+                ("55秒：训练期加辅助 vs 无辅助序列", "m3_aux_only-m2", "6", dev_55, conf_55),
                 ("40秒：显式连线概率 vs 不连线", "m3-m3_aux_only", "6", dev_40, conf_40),
                 ("55秒：显式连线概率 vs 不连线", "m3-m3_aux_only", "6", dev_55, conf_55),
             ],
@@ -115,7 +115,7 @@ def build_zh_fig1():
                 markersize=5.8,
                 elinewidth=1.8,
                 capsize=3.2,
-                label="2025 探索验证集（21场大赛）" if (ax is axes[0] and i == 0) else None,
+                label="2025 开发集（21场赛事）" if (ax is axes[0] and i == 0) else None,
                 zorder=3,
             )
             ax.errorbar(
@@ -127,7 +127,7 @@ def build_zh_fig1():
                 markersize=5.4,
                 elinewidth=1.8,
                 capsize=3.2,
-                label="2026 封存盲测集（20场新大赛）" if (ax is axes[0] and i == 0) else None,
+                label="2026 独立测试集（20场赛事）" if (ax is axes[0] and i == 0) else None,
                 zorder=4,
             )
 
