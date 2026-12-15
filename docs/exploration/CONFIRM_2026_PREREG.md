@@ -104,9 +104,10 @@ Strictly matching `scripts/topo_utility/cohort.py` + `scripts/async_ct/audit_obs
 
 - **Pre-Evaluation Abort / Anomaly Rules**:
   - Any overlap in `map_uid`, `match_id`, or `event_id` with `2023–2025` -> immediate abort.
-  - Missing any of the 6 maps, zero `risk` positives or negatives, non-finite inputs/outputs, or wrong `baseline.npz` dimension (`!= 146` at 40s or `!= 163` at 55s) -> immediate abort.
+  - Missing any of the 6 maps or lacking binary `risk` support (`pos > 0` and `neg > 0`) in either `all` or `quiet` at either `t=40` or `t=55` -> immediate preflight abort prior to any model inference (including when reusing an existing `export_receipt.json`), without dropping maps or altering cohorts.
+  - Non-finite inputs/outputs or wrong `baseline.npz` dimension (`!= 146` at 40s or `!= 163` at 55s) -> immediate abort.
   - Any violation of the 7-condition `verify_unseal_gate()` -> `PermissionError`, zero `2026` reads.
-- **Bootstrap Validity Guard**: If any cell or contrast has `valid < 9,500` draws (e.g., an event-sparse single map or quiet sub-cell losing positives in resamples), point estimate is reported and `95% CI` bounds are suppressed (`NaN`, not dropped). **No map (including `de_nuke`) may be removed from primary 6-map results.**
+- **Bootstrap Validity Guard**: Once original `all` and `quiet` cohorts pass preflight binary support across all 6 maps, if any bootstrap resample cell or contrast has `valid < 9,500` draws (e.g., an event-sparse single map or quiet sub-cell losing positives in resamples), point estimate is reported and `95% CI` bounds are suppressed (`NaN`, not dropped). **No map (including `de_nuke`) may be removed from primary 6-map results.**
 - **Strict No-Feedback & Honest Claims Rules**:
   - **Zero feedback**: Prohibited from tuning thresholds, reweighting ensembles, adding models, changing encodings, or redefining cohorts after viewing `2026` outputs.
   - **Confidence intervals crossing zero** MUST NOT be described as "statistically equivalent" or "non-inferior".

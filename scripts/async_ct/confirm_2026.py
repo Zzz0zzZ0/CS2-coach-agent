@@ -236,6 +236,53 @@ def _verify_frozen_assets(manifest: dict):
     require(sha(Path(dev_idx_info["path"])) == dev_idx_info["sha256"], "Dev index checksum mismatch")
 
 
+def validate_horizon_support(t: int, meta: pd.DataFrame, risk: np.ndarray) -> dict:
+    """Fail closed before inference if any horizon x part (all/quiet) x map lacks rows or binary risk support."""
+    r_arr = np.asarray(risk, dtype=np.int64)
+    if len(meta) == 0 or len(meta) != len(r_arr):
+        raise ValueError(f"Preflight abort: t={t} invalid row/risk length ({len(meta)} vs {len(r_arr)})")
+    if set(meta["year"].unique()) != {2026}:
+        raise ValueError(f"Preflight abort: t={t} non-2026 years {sorted(map(int, meta['year'].unique()))}")
+    if not set(np.unique(r_arr)).issubset({0, 1}):
+        raise ValueError(f"Preflight abort: t={t} non-binary risk labels {np.unique(r_arr).tolist()}")
+
+    map_col = meta["map_name"].to_numpy()
+    quiet_col = meta["quiet"].to_numpy(dtype=bool)
+    support = {}
+    for part, mask in (("all", np.ones(len(meta), dtype=bool)), ("quiet", quiet_col)):
+        part_stats = {}
+        for name in MAPS:
+            sel = mask & (map_col == name)
+            n_map = int(sel.sum())
+            if n_map == 0:
+                raise ValueError(f"Preflight abort: t={t} part={part} missing map {name}")
+            pos = int((r_arr[sel] == 1).sum())
+            neg = int((r_arr[sel] == 0).sum())
+            if pos == 0 or neg == 0:
+                raise ValueError(
+                    f"Preflight abort: t={t} part={part} map={name} lacks binary risk support (pos={pos}, neg={neg})"
+                )
+            part_stats[name] = {"n": n_map, "pos": pos, "neg": neg}
+        support[part] = part_stats
+    return support
+
+
+def preflight_exported_2026(dest: Path = CONFIRM) -> dict:
+    """Validate exported 40s and 55s cohorts on disk across all 6 maps and all/quiet subsets."""
+    support = {}
+    for t in (40, 55):
+        t_dir = dest / str(t)
+        meta_path = t_dir / "meta.parquet"
+        priv_path = t_dir / "privileged.npz"
+        if not meta_path.is_file() or not priv_path.is_file():
+            raise ValueError(f"Preflight abort: missing exported files for t={t} under {t_dir}")
+        meta = pd.read_parquet(meta_path)
+        with np.load(priv_path) as y:
+            risk = y["risk"]
+        support[str(t)] = validate_horizon_support(t, meta, risk)
+    return support
+
+
 def export_2026(
     source: Path = Path("output/stier_v1"),
     dest: Path = CONFIRM,
@@ -256,6 +303,7 @@ def export_2026(
     dest.mkdir(parents=True, exist_ok=True)
     receipt_path = dest / "export_receipt.json"
     if receipt_path.exists():
+        preflight_exported_2026(dest)
         return load(receipt_path)
 
     # Isolate year == 2026 strictly using parquet filters
@@ -418,7 +466,7 @@ def export_2026(
         valid["risk"] = valid.rid.isin(yes).astype(int)
         valid["quiet"] = ~valid.rid.isin(prior.rid)
         n = len(valid)
-        require(n > 0 and set(valid.map_name.unique()) == set(MAPS), f"missing maps in 2026 t={t}")
+        support_t = validate_horizon_support(t, valid, valid["risk"].to_numpy())
 
         cur_t = p_all[(p_all.t == t) & p_all.rid.isin(valid.rid)].sort_values(["rid", "slot"])
         def _side(k):
@@ -537,11 +585,13 @@ def export_2026(
             "events": int(valid.event_id.nunique()),
             "extra_dim": actual_extra,
             "per_map_windows": valid.map_name.value_counts().to_dict(),
+            "support": support_t,
             "u3d_sha256": sha(u_dir / "tokens.npy"),
             "baseline_sha256": sha(t_dir / "baseline.npz"),
             "privileged_sha256": sha(t_dir / "privileged.npz"),
         }
 
+    preflight_exported_2026(dest)
     receipt_path.write_text(json.dumps(export_summary, indent=2, sort_keys=True) + "\n", encoding="utf8")
     return export_summary
 
@@ -600,17 +650,22 @@ def evaluate_2026(
     prereg_path: Path = PREREG_PATH,
 ) -> dict:
     """Protocol A zero-retrain CPU inference + 10,000-cluster bootstrap on frozen 2026 cohort."""
+    verify_unseal_gate(state_path=state_path, prereg_path=prereg_path, manifest_path=manifest_path)
+    manifest = load(manifest_path)
+    _verify_frozen_assets(manifest)
+    export_receipt = load(dest / "export_receipt.json")
+    support_all = preflight_exported_2026(dest)
+
     import torch
     from . import train_belief as train
     from .freeze_catboost import predict_cat_fold
     from .token_summary import extract_token_summary
 
-    verify_unseal_gate(state_path=state_path, prereg_path=prereg_path, manifest_path=manifest_path)
-    manifest = load(manifest_path)
-    _verify_frozen_assets(manifest)
-    export_receipt = load(dest / "export_receipt.json")
-
-    confirm_receipt = {"protocol": "Protocol A (zero-retrain CPU)", "horizons": {}}
+    confirm_receipt = {
+        "protocol": "Protocol A (zero-retrain CPU)",
+        "preflight_support": support_all,
+        "horizons": {},
+    }
     cpu = torch.device("cpu")
 
     for t in (40, 55):

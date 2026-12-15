@@ -158,3 +158,70 @@ def test_confirm_bootstrap_synthetic(tmp_path, monkeypatch):
     assert {"all", "quiet"} <= set(res.part)
     assert {"6", "5", *MAPS} <= set(res.scope.astype(str))
     assert "m3_aux_only-tok_u3d" in set(res.arm)
+
+
+def _write_synthetic_export(root: Path, bad_fn=None):
+    rows = []
+    rid = 0
+    for map_name in MAPS:
+        for quiet in (False, True):
+            for risk_val in (0, 1):
+                rid += 1
+                rows.append({"rid": rid, "map_name": map_name, "match_id": str(rid), "event_id": "E999", "year": 2026, "quiet": quiet, "risk": risk_val})
+    base_df = pd.DataFrame(rows)
+    for t in (40, 55):
+        t_dir = root / str(t)
+        t_dir.mkdir(parents=True, exist_ok=True)
+        df = base_df.copy()
+        if bad_fn is not None:
+            df = bad_fn(t, df)
+        df.drop(columns=["risk"]).to_parquet(t_dir / "meta.parquet", index=False)
+        np.savez(t_dir / "privileged.npz", risk=df["risk"].to_numpy(dtype=np.int64))
+    (root / "export_receipt.json").write_text(json.dumps({"horizons": {"40": {}, "55": {}}}), encoding="utf8")
+
+
+def test_preflight_support_aborts_before_inference(tmp_path, monkeypatch):
+    # 1. Valid synthetic export passes both 40s and 55s across all + quiet
+    valid_dir = tmp_path / "valid"
+    _write_synthetic_export(valid_dir)
+    sup = cfg.preflight_exported_2026(valid_dir)
+    assert set(sup) == {"40", "55"}
+    for t_str in ("40", "55"):
+        for part in ("all", "quiet"):
+            assert set(sup[t_str][part]) == set(MAPS)
+
+    # 2. Missing map in t=55 all -> abort
+    miss_all = tmp_path / "miss_all"
+    _write_synthetic_export(miss_all, lambda t, d: d[d.map_name != "de_nuke"] if t == 55 else d)
+    with pytest.raises(ValueError, match="Preflight abort: t=55 part=all missing map de_nuke"):
+        cfg.preflight_exported_2026(miss_all)
+
+    # 3. Missing map in t=40 quiet -> abort
+    miss_quiet = tmp_path / "miss_quiet"
+    _write_synthetic_export(miss_quiet, lambda t, d: d.assign(quiet=np.where((t == 40) & (d.map_name == "de_anubis"), False, d.quiet)))
+    with pytest.raises(ValueError, match="Preflight abort: t=40 part=quiet missing map de_anubis"):
+        cfg.preflight_exported_2026(miss_quiet)
+
+    # 4. Single-class risk in t=55 quiet (all 0 on de_dust2 while all still has pos & neg) -> abort
+    one_quiet = tmp_path / "one_quiet"
+    _write_synthetic_export(one_quiet, lambda t, d: d.assign(risk=np.where((t == 55) & (d.map_name == "de_dust2") & d.quiet, 0, d.risk)))
+    with pytest.raises(ValueError, match="Preflight abort: t=55 part=quiet map=de_dust2 lacks binary risk support"):
+        cfg.preflight_exported_2026(one_quiet)
+
+    # 5. Single-class risk in t=40 all -> abort
+    one_all = tmp_path / "one_all"
+    _write_synthetic_export(one_all, lambda t, d: d.assign(risk=np.where((t == 40) & (d.map_name == "de_mirage"), 1, d.risk)))
+    with pytest.raises(ValueError, match="Preflight abort: t=40 part=all map=de_mirage lacks binary risk support"):
+        cfg.preflight_exported_2026(one_all)
+
+    # 6. Both reused export_2026 receipt path AND evaluate_2026 abort BEFORE any inference or pred_40 output
+    monkeypatch.setattr(cfg, "verify_unseal_gate", lambda **kwargs: {"allow_unseal_2026": True})
+    monkeypatch.setattr(cfg, "_verify_frozen_assets", lambda manifest: None)
+    manifest_p = tmp_path / "manifest.json"
+    manifest_p.write_text(json.dumps({"assets": {}, "exclusions": {}, "dev_index": {"path": "x", "sha256": "y"}}), encoding="utf8")
+
+    with pytest.raises(ValueError, match="Preflight abort: t=55 part=quiet map=de_dust2"):
+        cfg.export_2026(dest=one_quiet, manifest_path=manifest_p)
+    with pytest.raises(ValueError, match="Preflight abort: t=55 part=quiet map=de_dust2"):
+        cfg.evaluate_2026(dest=one_quiet, manifest_path=manifest_p)
+    assert not (one_quiet / "pred_40.parquet").exists()
