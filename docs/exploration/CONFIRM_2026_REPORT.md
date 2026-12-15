@@ -7,7 +7,7 @@
 - **Pre-Registration SHA-256 (`docs/exploration/CONFIRM_2026_PREREG.md`)**: `175dd5ae02c70edc7abdbf357c807506945a4c6eb6427028597e9b45c308a6aa`
 - **Frozen Manifest SHA-256 (`docs/exploration/FROZEN_2026_MANIFEST.json`)**: `99e3100482a280de993d27b8435cd903b446d2fd7844938142d869ce7b11a434`
 - **Dual-Review Unseal Gate**: All 7 fail-closed conditions in `verify_unseal_gate()` passed (`user_authorized_dual_review_unseal=true`, `agy_prereg_approved=true`, `gpt_prereg_approved=true`, `allow_unseal_2026=true`, `stage_2_review.md` = `VERDICT: APPROVE`, HEAD == `frozen_git_sha` with zero diff across `scripts/`/prereg/manifest, `prereg_sha256` matched).
-- **Protocol Discipline**: **Protocol A — Zero-Retrain Inference**. All `144` neural checkpoints (`heads.pt`) and `24` CatBoost + fold preprocessor archives (`288` `.cbm` trees + `prep.npz`) were loaded strictly from frozen `2023–2024` weights verified against `FROZEN_2026_MANIFEST.json`. Raw `XYZ` columns (`8:11`) were explicitly zeroed prior to inference; `privileged.npz` was never accessed by any predictor. Zero weights, scalers, epochs, hyperparameters, or cohorts were fitted or modified using `2026` data.
+- **Protocol Discipline**: **Protocol A — Zero-Retrain Inference**. All `144` neural checkpoints (`heads.pt`) and `24` CatBoost + fold preprocessor archives (`288` `.cbm` models + `prep.npz`) were loaded strictly from frozen `2023–2024` weights verified against `FROZEN_2026_MANIFEST.json`. Raw `XYZ` columns (`8:11`) were explicitly zeroed prior to inference; `privileged.npz` was never accessed by any predictor. Zero weights, scalers, epochs, hyperparameters, or cohorts were fitted or modified using `2026` data.
 
 ---
 
@@ -114,14 +114,16 @@ All macro metrics use series inverse-window weighting within maps and equal weig
 
 ### 3.4 `40s` Per-Map `all` Breakdown (`CE / ECE / Risk AUROC`, `ens`)
 
-| Map | `tok_u3d` | `tok_u3d_plus` | `m2` | `m3_nodist` | `m3_aux_only` | `m3` |
-|---|---|---|---|---|---|---|
-| `de_ancient` | `0.41161 / 0.10473 / 0.65570` | `0.39200 / 0.09006 / 0.66286` | `0.35935 / 0.06860 / 0.63658` | **`0.35609`**` / 0.06786 / 0.66020` | `0.36344 / 0.06891 / 0.66104` | `0.36080 / `**`0.06672`**` / `**`0.66345`** |
-| `de_anubis` | **`0.84262`**` / 0.06499 / `**`0.65380`** | `0.88381 / 0.09690 / 0.64937` | `0.85495 / `**`0.06162`**` / 0.65100` | `0.85770 / 0.06267 / 0.64791` | `0.86783 / 0.06462 / 0.64768` | `0.87584 / 0.06544 / 0.65297` |
-| `de_dust2` | `0.55381 / 0.11204 / 0.67229` | `0.52541 / 0.08785 / `**`0.67765`** | `0.50991 / 0.08090 / 0.66729` | `0.50792 / 0.07983 / 0.67063` | **`0.48913 / 0.05256`**` / 0.67229` | `0.49047 / 0.05471 / 0.67034` |
-| `de_inferno` | `0.89095 / 0.09678 / 0.64433` | `0.91985 / 0.11939 / 0.64511` | `0.85465 / 0.08214 / 0.63697` | `0.85112 / `**`0.07781`**` / 0.64352` | `0.85654 / 0.08486 / 0.64343` | **`0.84775`**` / 0.07852 / `**`0.64669`** |
-| `de_mirage` | `0.44092 / 0.06762 / 0.67271` | `0.42970 / 0.05932 / 0.67702` | `0.39285 / 0.02366 / 0.66986` | `0.39256 / `**`0.02118`**` / 0.68211` | **`0.39128`**` / 0.02981 / `**`0.68391`** | `0.39270 / 0.03105 / 0.68322` |
-| `de_nuke` | **`0.62602 / 0.03164`**` / 0.62351` | `0.62898 / 0.03370 / 0.62296` | `0.74378 / 0.08522 / 0.61960` | `0.76906 / 0.09660 / 0.62254` | `0.73715 / 0.08618 / `**`0.62847`** | `0.74598 / 0.08688 / 0.62502` |
+| Map | `tok_u3d` | `tok_u3d_plus` | `m1` | `m2` | `m3_nodist` | `m3_aux_only` | `m3` |
+|---|---|---|---|---|---|---|---|
+| `de_ancient` | `0.41161 / 0.10473 / 0.65570` | `0.39200 / 0.09006 / 0.66286` | `0.36886 / 0.07363 / 0.63794` | `0.35935 / 0.06860 / 0.63658` | **`0.35609`**` / 0.06786 / 0.66020` | `0.36344 / 0.06891 / 0.66104` | `0.36080 / `**`0.06672`**` / `**`0.66345`** |
+| `de_anubis` | **`0.84262`**` / 0.06499 / `**`0.65380`** | `0.88381 / 0.09690 / 0.64937` | `0.86308 / 0.06551 / 0.64857` | `0.85495 / `**`0.06162`**` / 0.65100` | `0.85770 / 0.06267 / 0.64791` | `0.86783 / 0.06462 / 0.64768` | `0.87584 / 0.06544 / 0.65297` |
+| `de_dust2` | `0.55381 / 0.11204 / 0.67229` | `0.52541 / 0.08785 / `**`0.67765`** | `0.50776 / 0.07798 / 0.66209` | `0.50991 / 0.08090 / 0.66729` | `0.50792 / 0.07983 / 0.67063` | **`0.48913 / 0.05256`**` / 0.67229` | `0.49047 / 0.05471 / 0.67034` |
+| `de_inferno` | `0.89095 / 0.09678 / 0.64433` | `0.91985 / 0.11939 / 0.64511` | `0.85643 / 0.07906 / 0.63781` | `0.85465 / 0.08214 / 0.63697` | `0.85112 / `**`0.07781`**` / 0.64352` | `0.85654 / 0.08486 / 0.64343` | **`0.84775`**` / 0.07852 / `**`0.64669`** |
+| `de_mirage` | `0.44092 / 0.06762 / 0.67271` | `0.42970 / 0.05932 / 0.67702` | `0.39236 / 0.02942 / 0.67028` | `0.39285 / 0.02366 / 0.66986` | `0.39256 / `**`0.02118`**` / 0.68211` | **`0.39128`**` / 0.02981 / `**`0.68391`** | `0.39270 / 0.03105 / 0.68322` |
+| `de_nuke` | **`0.62602 / 0.03164`**` / 0.62351` | `0.62898 / 0.03370 / 0.62296` | `0.77839 / 0.09607 / 0.62244` | `0.74378 / 0.08522 / 0.61960` | `0.76906 / 0.09660 / 0.62254` | `0.73715 / 0.08618 / `**`0.62847`** | `0.74598 / 0.08688 / 0.62502` |
+
+Full per-map, `quiet`, and per-seed tables across all metrics are archived in `output/tagnet/topo_utility/confirm_2026/scores_40.csv` and `output/tagnet/topo_utility/confirm_2026/scores_55.csv`.
 
 ---
 
@@ -203,10 +205,10 @@ All macro metrics use series inverse-window weighting within maps and equal weig
 | `m3 − tok_u3d` Belief CE ↓ | `55s` | `-0.03427 [-0.03802, -0.03138]` | **`-0.02961 [-0.03262, -0.02601]`** | **Confirmed & Amplified** (`5-Map: -0.04706`) |
 | `m3 − tok_u3d` Belief ECE ↓ | `55s` | `-0.02281 [-0.02499, -0.02058]` | **`-0.02329 [-0.02549, -0.02012]`** | **Confirmed** (`5-Map: -0.03588`) |
 | `m3_aux_only − m2` Risk AUROC ↑ | `40s` | `+0.00660 [+0.00276, +0.01027]` | **`+0.00925 [+0.00542, +0.01295]`** | **Confirmed** (`LogLoss -0.00520`, `B2 +0.01297`) |
-| `m3_aux_only − m2` Risk AUROC ↑ | `55s` | `+0.00112 [-0.00259, +0.00480]` | **`+0.00259 [-0.00158, +0.00618]`** | **Replicated Attenuation (Spans Zero)** |
-| `m3 − m3_aux_only` Risk AUROC ↑ | `40s` | `-0.00055 [-0.00158, +0.00086]` | **`+0.00081 [-0.00094, +0.00259]`** | **Confirmed Null (No Explicit Risk Gain)** |
+| `m3_aux_only − m2` Risk AUROC ↑ | `55s` | `+0.00112 [-0.00259, +0.00480]` | **`+0.00259 [-0.00158, +0.00618]`** | **Small Point Estimates, Zero-Spanning CIs in Both Years** (distinct 40s/55s cohorts; no interaction test) |
+| `m3 − m3_aux_only` Risk AUROC ↑ | `40s` | `-0.00055 [-0.00158, +0.00086]` | **`+0.00081 [-0.00094, +0.00259]`** | **Zero-Spanning CI (No Clear Difference; Neither Zero Effect Nor Equivalence)** |
 | `m3 − m3_aux_only` Risk AUROC ↑ | `55s` | `-0.00135 [-0.00221, -0.00046]` | **`-0.00122 [-0.00234, -0.00012]`** | **Confirmed Slightly Negative** (while CE `-0.00235`) |
-| `m3_aux_only − tok_u3d_plus` Risk AUROC ↑ | `40s` | `-0.00407 [-0.00913, +0.00079]` | **`+0.00031 [-0.00280, +0.00354]`** | **Null / Closed Gap on 2026** (never claim equiv.) |
+| `m3_aux_only − tok_u3d_plus` Risk AUROC ↑ | `40s` | `-0.00407 [-0.00913, +0.00079]` | **`+0.00031 [-0.00280, +0.00354]`** | **Zero-Spanning CI (No Clear Difference; Neither Zero Effect Nor Equivalence)** |
 | `m3_aux_only − tok_u3d_plus` Risk AUROC ↑ | `55s` | `-0.00861 [-0.01357, -0.00398]` | **`-0.00625 [-0.01304, -0.00100]`** | **Confirmed Tree+Static Lead at 55s** |
 
 ---
@@ -214,8 +216,8 @@ All macro metrics use series inverse-window weighting within maps and equal weig
 ## 6. Candid Record of Failures, Nulls, Sign Reversals & Limitations
 
 1. **Zero-shot `de_nuke` cross-map belief transfer gap persists**: Even with unified 3D distance tokens (`nuke=False` on public tokens), neural models still underperformed matched CatBoost trees on `de_nuke` Belief CE and ECE at both `t=40s` (`m3_aux_only` `0.73715` / `0.08618` vs `tok_u3d` `0.62602` / `0.03164`) and `t=55s` (`m3` `0.72423` / `0.06375` vs `tok_u3d` `0.66662` / `0.02406`). Per pre-registration, `de_nuke` is kept in all primary 6-map macro scores.
-2. **Explicit belief bottleneck (`m3 − m3_aux_only`) fails to improve risk ranking**: At `40s`, Risk AUROC difference crossed zero (`+0.00081 [-0.00094, +0.00259]`) while explicitly degrading 6-map B2 (`-0.00566`) and slightly worsening 6-map Belief CE (`+0.00136`, and `quiet` CE `+0.00406`). At `55s`, Risk AUROC was strictly negative (`-0.00122 [-0.00234, -0.00012]`, `quiet` `-0.00407 [-0.00758, -0.00063]`).
-3. **LUPI risk gain attenuates in late-round (`55s`) and `quiet` windows**: `m3_aux_only − m2` Risk AUROC dropped from `+0.00925 [+0.00542, +0.01295]` (`40s all`) to `+0.00259 [-0.00158, +0.00618]` (`55s all`, spans zero) and was also zero-spanning in `40s quiet` (`+0.00384 [-0.00392, +0.01095]`) and `55s quiet` (`+0.00214 [-0.01058, +0.01360]`). Furthermore, in `quiet` cohorts `m3_aux_only` slightly degraded Belief CE relative to `m2` (`40s quiet 5-Map`: `+0.00319 [+0.00096, +0.00569]`; `55s quiet 6-Map`: `+0.00424 [+0.00101, +0.00756]`).
+2. **Explicit belief bottleneck (`m3 − m3_aux_only`) shows no clear risk-ranking gain**: At `40s`, the Risk AUROC point estimate is slightly positive (`+0.00081 [-0.00094, +0.00259]`), with a zero-spanning 95% CI that establishes neither zero effect nor statistical equivalence, while degrading 6-map B2 (`-0.00566`) and slightly worsening 6-map Belief CE (`+0.00136`, and `quiet` CE `+0.00406`). At `55s`, Risk AUROC was slightly negative (`-0.00122 [-0.00234, -0.00012]`, `quiet` `-0.00407 [-0.00758, -0.00063]`).
+3. **Small point estimates with zero-spanning 95% CIs at `55s` and in `quiet` windows**: `m3_aux_only − m2` Risk AUROC was `+0.00925 [+0.00542, +0.01295]` on `40s all`, `+0.00259 [-0.00158, +0.00618]` on `55s all` (small point estimate, CI spans zero), and also zero-spanning in `40s quiet` (`+0.00384 [-0.00392, +0.01095]`) and `55s quiet` (`+0.00214 [-0.01058, +0.01360]`). Because `40s` and `55s` evaluate different eligible cohorts (`n = 25,516` vs `n = 21,505` in `2026`) and no formal horizon-interaction test was run, any difference across horizons cannot be attributed to public-event accumulation. Furthermore, in `quiet` cohorts `m3_aux_only` slightly degraded Belief CE relative to `m2` (`40s quiet 5-Map`: `+0.00319 [+0.00096, +0.00569]`; `55s quiet 6-Map`: `+0.00424 [+0.00101, +0.00756]`).
 4. **Cannot isolate distance-head causality cleanly from `m3_aux_only − m3_nodist` alone**: On `2026` at `40s`, `m3_aux_only − m3_nodist` Risk AUROC spanned zero (`+0.00165 [-0.00041, +0.00361]`), whereas `m3 − m3_nodist` was positive (`+0.00246 [+0.00037, +0.00437]`), and `m3_aux_only − m3_nodist` Belief CE improvement (`-0.00485`) came largely from `de_nuke` (`5-Map` CE spanned zero `+0.00057 [-0.00138, +0.00263]`).
 5. **`m2 − m1` sequence attention vs unordered set risk AUROC crossed zero**: While `m2` substantially beat `m1` on `40s` Belief CE (`-0.00857 [-0.01095, -0.00654]`) and ECE (`-0.00326 [-0.00395, -0.00208]`), their Risk AUROC difference crossed zero (`+0.00036 [-0.00264, +0.00282]`).
 6. **`tok_u3d_plus` retains late-round Risk AUROC lead (`t=55s`)**: Using the `163`-col static/snapshot baseline matrix alongside token summaries, `tok_u3d_plus` outperformed both `m3_aux_only` (`-0.00625 [-0.01304, -0.00100]`) and `m3` (`-0.00747 [-0.01464, -0.00194]`) on `55s` 6-map Risk AUROC (and `0.59825` vs `0.58695` on `5-Map quiet`), even as neural models led `55s` Belief CE by `~0.028–0.031`. Zero-spanning `40s` Risk AUROC differences vs `tok_u3d_plus` (`+0.00031`, `+0.00112`) are **not** statistical equivalence.

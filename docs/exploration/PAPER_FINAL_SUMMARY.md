@@ -9,7 +9,7 @@
 
 ## 2. Core Confirmed Scientific Claims & Explicit Evidence Boundaries
 
-All four claims below rest on pre-registered **Protocol A zero-retrain cross-year confirmation (`2026`, `20` events)** replicating frozen patterns discovered on `2025` exploratory development (`21` events):
+Points 1–3 and the cross-year `tok_u3d_plus` comparison in Point 4 below rest on pre-registered **Protocol A zero-retrain cross-year confirmation (`2026`, `20` events)** alongside `2025` exploratory development (`21` events). By contrast, `m3_aux_only_plus` (CP1), `tok_u3d_ratio`, and `m3_decoupled` referenced in Point 4 and §4.2 are **`2025` development diagnostics only** and did not enter `2026` confirmation:
 
 1. **Asynchronous Topological Modeling Substantially Outperforms Matched-Input Tabular GBDT on Cross-Map Hidden Belief Estimation & Calibration**
    - Under identical public `u3d` event streams (with zeroed raw `XYZ` and zero slot identity), the asynchronous relational Transformer (`m3_aux_only` / `m3`) outperforms 3-seed matched `tok_u3d` CatBoost ensembles at both horizons in `2026` confirmation (`all 6-Map ens`):
@@ -17,21 +17,21 @@ All four claims below rest on pre-registered **Protocol A zero-retrain cross-yea
      - **`t = 55s`**: Belief CE **`-0.02727` (`m3_aux_only`) / `-0.02961` (`m3`)** (6-Map CIs strictly below `-0.0235`; `5-Map ex-Nuke: -0.04541 / -0.04706`), ECE `-0.02129 / -0.02329`, B2 AUROC `+0.02209 / +0.02232`.
    - **Scope boundary**: A zero-shot cross-map belief transfer gap persists on vertically layered `de_nuke`, where trees retain lower single-map Belief CE/ECE than neural models (`40s`: `0.62602` vs `0.73715`; `55s`: `0.66662` vs `0.72423`). Removing the `nuke=True` public-token distance clipping (`|dz| > 110 -> -1`) prevented earlier catastrophic collapse (`40_u3d`), yet vertical label mapping on `de_nuke` remains harder to extrapolate zero-shot.
 
-2. **Joint Training-Time Privileged Supervision (LUPI) Improves Early-Round Defensive Risk Ranking, With Replicated Late-Round Attenuation**
+2. **Joint Training-Time Privileged Supervision (LUPI) Improves Early-Round Defensive Risk Ranking, With Small Point Estimates and Zero-Spanning CIs at `t=55s` in Both Years**
    - Comparing `m3_aux_only` (jointly trained with `belief`, `cluster`, and per-CT `enemy_distance` auxiliary heads, **without** passing predicted beliefs into `risk_head`) against `m2` (independent direct belief + risk heads):
-     - **`t = 40s` (`all 6-Map ens`)**: `m3_aux_only − m2` Risk AUROC **`+0.00660 [+0.00276, +0.01027]`** (`2025` dev) and **`+0.00925 [+0.00542, +0.01295]`** (`2026` confirm; Risk LogLoss `-0.00520`, Risk Brier `-0.00237`, B2 `+0.01297`, `5-Map` Risk AUROC `+0.00933`).
-     - **`t = 55s` (`all 6-Map ens`)**: LUPI Risk AUROC gain attenuates reliably across both years as public events accumulate: `+0.00112 [-0.00259, +0.00480]` (`2025` dev) and `+0.00259 [-0.00158, +0.00618]` (`2026` confirm), and crosses zero in `40s quiet` (`+0.00384 [-0.00392, +0.01095]` in `2026`).
+     - **`t = 40s` (`all 6-Map ens`)**: `m3_aux_only − m2` Risk AUROC **`+0.00660 [+0.00276, +0.01027]`** (`2025` dev) and **`+0.00925 [+0.00542, +0.01295]`** (`2026` confirm; Risk LogLoss `-0.00520`, Risk Brier `-0.00237`, B2 `+0.01297`, `5-Map` Risk AUROC `+0.00933`), alongside pre-registered `2026` Belief CE **`-0.00169 [-0.00363, -0.00001]`** (unadjusted per-comparison 95% CI among multiple endpoints), Belief ECE `-0.00253 [-0.00437, -0.00131]`, and B2 `+0.01297 [+0.00706, +0.01835]`.
+     - **`t = 55s` (`all 6-Map ens`)**: Point estimates are small with zero-spanning 95% CIs at `t=55s` in both years: `+0.00112 [-0.00259, +0.00480]` (`2025` dev) and `+0.00259 [-0.00158, +0.00618]` (`2026` confirm), and also span zero in `40s quiet` (`+0.00384 [-0.00392, +0.01095]` in `2026`). Because `t=40s` and `t=55s` evaluate different eligible cohorts and no formal horizon-interaction test was run, this difference across horizons cannot be attributed to public-event accumulation.
    - **Causal qualification**: `m3_aux_only − m2` measures the combined effect of joint multi-task privileged supervision (including shared backbone gradients and `joint_loss` validation selection) vs separate direct training; it does not isolate `dist_head` alone in `2026` (`m3_aux_only − m3_nodist` Risk AUROC `+0.00165 [-0.00041, +0.00361]`, though `m3 − m3_nodist` reached `+0.00246 [+0.00037, +0.00437]`).
 
-3. **Explicit Belief Bottleneck Wiring Is Not Necessary for Downstream Risk Gain**
-   - Adding explicit predicted belief, cluster, and local threat summary inputs into `risk_head` (`m3 − m3_aux_only`) produced **no positive Risk AUROC gain** at either horizon across both years:
-     - `40s`: `-0.00055 [-0.00158, +0.00086]` (`2025` dev), `+0.00081 [-0.00094, +0.00259]` (`2026` confirm), while decreasing B2 AUROC (`-0.00519` / `-0.00566`).
+3. **Explicit Belief Bottleneck Wiring Shows No Clear Risk-Ranking Benefit Beyond Joint Auxiliary Supervision**
+   - At `t=40s`, `m3_aux_only` without explicit belief-to-risk wiring still achieved a `+0.00925 [+0.00542, +0.01295]` Risk AUROC gain over `m2` in `2026` (`+0.00660 [+0.00276, +0.01027]` in `2025` dev).
+   - Adding explicit predicted belief, cluster, and local threat summary inputs into `risk_head` (`m3 − m3_aux_only`) showed **no clear Risk AUROC difference** at `t=40s` and a small negative difference at `t=55s`:
+     - `40s`: `-0.00055 [-0.00158, +0.00086]` (`2025` dev), **`+0.00081 [-0.00094, +0.00259]`** (`2026` confirm; zero-spanning 95% CI establishes neither zero effect nor statistical equivalence), while decreasing B2 AUROC (`-0.00519` / `-0.00566`).
      - `55s`: **`-0.00135 [-0.00221, -0.00046]`** (`2025` dev), **`-0.00122 [-0.00234, -0.00012]`** (`2026` confirm; `quiet` `-0.00407`), though explicit coupling slightly improved `55s` Belief CE (`-0.00370` / `-0.00235`) and ECE (`-0.00228` / `-0.00199`).
-   - Thus, the downstream risk improvement is carried primarily by the **shared LUPI-shaped representation `h_pool`**, not by explicit test-time probability bottlenecking.
 
-4. **Representation Trade-Offs vs Static Tabular Baselines & Failure of Naive Dense MLP Fusion**
-   - Whereas `tok_u3d_plus` GBDT (`depth=4`) uses `baseline.npz` (`146` cols at 40s / `163` cols at 55s containing fixed-grid CT snapshots, pairwise spread, NAV shortest-path costs `[6 cols]`, and decayed own-utility history) to maintain a late-round `55s` Risk AUROC lead (`m3_aux_only − tok_u3d_plus`: `-0.00861` in `2025`, `-0.00625 [-0.01304, -0.00100]` in `2026`), neural models match `tok_u3d_plus` on `40s` `2026` Risk AUROC (`+0.00031 [-0.00280, +0.00354]`, not claiming equivalence) while dominating belief CE & ECE.
-   - Pre-registered CP1 ablation `m3_aux_only_plus` proved that concatenating the `146`-col static matrix via a joint MLP into `risk_head` degraded `40s` Risk AUROC by `-0.01816 [-0.02517, -0.00982]` (`gate_pass = false`), with source validation `risk_loss` overfitting after epoch 1 under joint-loss model selection.
+4. **Representation Trade-Offs vs Static Tabular Baselines & Failure of Naive Dense MLP Fusion (`2025` Dev Diagnostic Only)**
+   - Whereas `tok_u3d_plus` GBDT (`depth=4`) uses `baseline.npz` (`146` cols at 40s / `163` cols at 55s containing fixed-grid CT snapshots, pairwise spread, NAV shortest-path costs `[6 cols]`, and decayed own-utility history) to maintain a late-round `55s` Risk AUROC lead (`m3_aux_only − tok_u3d_plus`: `-0.00861` in `2025`, `-0.00625 [-0.01304, -0.00100]` in `2026`), at `t=40s` on `2026` `m3_aux_only − tok_u3d_plus` Risk AUROC is `+0.00031 [-0.00280, +0.00354]` (zero-spanning 95% CI: no clear difference detected; proves neither zero effect nor statistical equivalence) while neural models lead Belief CE & ECE.
+   - In **`2025` development only** (did not enter `2026` confirmation), the pre-registered CP1 ablation `m3_aux_only_plus` concatenated the `146`-col static matrix via a joint MLP into `risk_head` and degraded `40s` Risk AUROC by `-0.01816 [-0.02517, -0.00982]` (`gate_pass = false`); source validation `risk_loss` rose after epoch 1 under joint-loss epoch selection, consistent with overfitting of the joint dense head to static covariates as a plausible explanation (rather than a proven cause).
 
 ---
 
@@ -64,13 +64,13 @@ All four claims below rest on pre-registered **Protocol A zero-retrain cross-yea
 | `55s` | `m3_aux_only` | `0.67588` | `0.67375` | `0.06833` | `0.06650` | `0.82371` | `0.82442` | `0.63244` | `0.64337` |
 | `55s` | `m3` | **`0.67218`** | **`0.67140`** | **`0.06605`** | **`0.06451`** | **`0.82583`** | **`0.82465`** | `0.63109` | `0.64214` |
 
-### 4.2 Consolidated Negative & Diagnostic Ablations (`2025` Dev)
+### 4.2 Consolidated Negative & Diagnostic Ablations (`2025` Dev Diagnostics Only — Excluded From `2026`)
 
 | Ablation | Target Question | Key Outcome | Interpretation |
 |---|---|---|---|
-| `m3_decoupled` (`40s`) | Can `risk_head` succeed with `h_pool` detached? | `5-Map` Risk AUROC collapsed to `0.5570` (`−0.096` vs `m3`) | Risk gradients through `h_pool` are essential; predicted probabilities alone do not suffice. |
-| `tok_u3d_ratio` (`40s`) | Does adding `ct/(ct+t)` & `nearest/(ct+t)` to trees close CE? | Belief CE worsened `0.63672 -> 0.64040` | Neural edge/set modeling, not two marginal ratio summaries, drives belief gain. |
-| `m3_aux_only_plus` (`40s`, CP1) | Does appending `146`-col `baseline.npz` to `risk_head` beat `tok_u3d_plus`? | Risk AUROC `-0.01816` vs `Aux`, `-0.02222` vs `tok_u3d_plus`; `gate_pass=false` | Terminated per stop rule; joint end-to-end MLP risk head overfits static covariates. |
+| `m3_decoupled` (`40s`) | Exploratory probe detaching both `h_pool` and predicted summaries before `risk_head` | Single-map (`de_nuke`), single-seed `2025` dev probe Risk AUROC = `0.5570` (not a 5-map macro average) | `2025` dev diagnostic only; because both `h_pool` and predicted summaries were detached while `risk_head` still received detached `h_pool`, this probe does not isolate predicted-probability sufficiency or establish `h_pool` gradient necessity. |
+| `tok_u3d_ratio` (`40s`) | Does adding `ct/(ct+t)` & `nearest/(ct+t)` to trees close the `40s` CE gap? | `2025` dev Belief CE moved `0.63672 -> 0.64040` (did not close the gap) | `2025` dev diagnostic only; adding these two marginal ratio summaries did not close the CatBoost CE gap, which does not by itself localize which neural component drives the belief gain. |
+| `m3_aux_only_plus` (`40s`, CP1) | Does appending `146`-col `baseline.npz` to `risk_head` pass CP1 gate on `2025` dev? | `2025` dev Risk AUROC `-0.01816` vs `Aux`, `-0.02222` vs `tok_u3d_plus`; `gate_pass=false` (excluded from `2026`) | `2025` dev diagnostic only; terminated per pre-registered stop rule. Rising source-val `risk_loss` after epoch 1 is consistent with overfitting as a plausible explanation (not a proven cause). |
 
 ---
 
@@ -82,4 +82,5 @@ All four claims below rest on pre-registered **Protocol A zero-retrain cross-yea
   - `1135d86`: `55_u3d + prox_v2` 54-run T4 replication & 3-seed CatBoost controls.
   - `0d1ae4d`: CP1 `m3_aux_only_plus` negative ablation & pre-registered stop.
   - `0fd5207`: Frozen CP2 (`24/24` CatBoost persistence at `0.000e+00` 2025 parity, `FROZEN_2026_MANIFEST.json`, `CONFIRM_2026_PREREG.md`, 7-condition gate + 40s/55s `all`+`quiet` support preflight).
+  - `5e4d63c`: One-shot Protocol A `2026` confirmation execution & initial report/summary archive (subsequently tightened per CP3 red-team review without altering frozen code, data, or metrics).
 - **Automated Test Coverage**: `41 passed` (torch/sklearn/catboost venv) + `8 passed, 6 skipped` (no-torch CI parity) covering raw-XYZ/slot/padding invariances, zero gradient leakage, `CatPrep` parity, 7-condition gate fail-closed checks, preflight missing-map/single-class aborts, and synthetic bootstrap evaluation.
