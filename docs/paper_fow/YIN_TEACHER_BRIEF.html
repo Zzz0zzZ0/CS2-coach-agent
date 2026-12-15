@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>战争迷雾下的跨地图敌情推断与风险预测</title>
+<title>部分可观测多智能体战术状态推断与风险预测</title>
 <style>
   @page {
     size: A4 portrait;
@@ -20,8 +20,8 @@
     background: #ffffff;
     color: #1e293b;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
-    font-size: 9.5pt;
-    line-height: 1.52;
+    font-size: 9.4pt;
+    line-height: 1.5;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -29,7 +29,7 @@
   .page {
     width: 210mm;
     height: 297mm;
-    padding: 13mm 14.5mm 11mm 14.5mm;
+    padding: 12.5mm 14.5mm 11mm 14.5mm;
     background: #ffffff;
     display: flex;
     flex-direction: column;
@@ -44,32 +44,32 @@
   /* Header */
   .doc-header {
     border-bottom: 2px solid #0f766e;
-    padding-bottom: 8px;
-    margin-bottom: 12px;
+    padding-bottom: 7px;
+    margin-bottom: 11px;
   }
 
   .doc-title {
-    font-size: 16.5pt;
+    font-size: 16pt;
     font-weight: 700;
     color: #0f172a;
-    line-height: 1.3;
+    line-height: 1.28;
   }
 
   .doc-subtitle {
-    margin-top: 4px;
-    font-size: 9.2pt;
+    margin-top: 3.5px;
+    font-size: 9pt;
     color: #64748b;
   }
 
   /* Section header pills */
   .section {
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
 
   .sec-head {
     display: flex;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 7px;
   }
 
   .sec-pill {
@@ -77,8 +77,8 @@
     background: #e6f4f1;
     color: #0f766e;
     font-weight: 700;
-    font-size: 10.1pt;
-    padding: 3px 12px;
+    font-size: 10pt;
+    padding: 2.5px 12px;
     border-radius: 999px;
     border: 1px solid #b5e1d8;
   }
@@ -90,48 +90,78 @@
     margin-left: 10px;
   }
 
-  /* Story intro box */
-  .story-box {
+  /* Background 3-part stack */
+  .bg-card {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 7px;
-    padding: 9px 11px;
-    font-size: 9.3pt;
+    border-radius: 6px;
+    padding: 8px 10.5px;
+    margin-bottom: 7px;
+    font-size: 8.95pt;
     color: #334155;
-    line-height: 1.54;
+    line-height: 1.48;
   }
 
-  .story-box p + p {
-    margin-top: 6px;
-  }
-
-  .story-box strong {
+  .bg-card strong {
     color: #0f172a;
   }
 
+  .bg-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sub-panel {
+    background: #ffffff;
+    border: 1px solid #dbe4ee;
+    border-left: 3.5px solid #2563eb;
+    border-radius: 6px;
+    padding: 7.5px 9.5px;
+    font-size: 8.65pt;
+    color: #334155;
+    line-height: 1.46;
+  }
+
+  .sub-panel.teal-accent {
+    border-left-color: #0f766e;
+  }
+
+  .sub-title {
+    font-size: 9.1pt;
+    font-weight: 700;
+    color: #1d4ed8;
+    margin-bottom: 3px;
+  }
+
+  .sub-panel.teal-accent .sub-title {
+    color: #0f766e;
+  }
+
+  /* Tasks & Method */
   .task-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 8px;
+    margin-bottom: 8px;
   }
 
   .task-pill {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
     border-left: 3.5px solid #0f766e;
     border-radius: 5px;
     padding: 6.5px 9px;
-    font-size: 8.9pt;
+    font-size: 8.75pt;
     color: #1e293b;
+    line-height: 1.44;
   }
 
-  /* Method 2-col cards */
   .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-bottom: 9px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .method-card {
@@ -139,20 +169,20 @@
     border: 1px solid #dbe4ee;
     border-top: 3px solid #0d9488;
     border-radius: 6px;
-    padding: 8px 10px;
+    padding: 7.5px 9.5px;
   }
 
   .method-card-title {
-    font-size: 9.4pt;
+    font-size: 9.2pt;
     font-weight: 700;
     color: #0f766e;
-    margin-bottom: 4px;
+    margin-bottom: 3.5px;
   }
 
   .method-card-body {
-    font-size: 8.8pt;
+    font-size: 8.65pt;
     color: #334155;
-    line-height: 1.48;
+    line-height: 1.46;
   }
 
   /* 4-arm comparison strip */
@@ -160,11 +190,11 @@
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 7.5px 10px;
+    padding: 7px 9.5px;
   }
 
   .arms-label {
-    font-size: 8.9pt;
+    font-size: 8.8pt;
     font-weight: 700;
     color: #0f172a;
     margin-bottom: 5px;
@@ -180,9 +210,9 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 5px;
-    padding: 6.5px 7.5px;
-    font-size: 8.2pt;
-    line-height: 1.42;
+    padding: 6px 7px;
+    font-size: 8.15pt;
+    line-height: 1.4;
     color: #475569;
   }
 
@@ -190,7 +220,7 @@
     display: block;
     color: #0f172a;
     font-weight: 700;
-    font-size: 8.5pt;
+    font-size: 8.45pt;
     margin-bottom: 2px;
   }
 
@@ -215,20 +245,20 @@
     border: 1px solid #e2e8f0;
     border-left: 3.5px solid #2563eb;
     border-radius: 6px;
-    padding: 7.5px 9.5px;
+    padding: 6.5px 9px;
   }
 
   .stage-title {
-    font-size: 9pt;
+    font-size: 8.9pt;
     font-weight: 700;
     color: #1d4ed8;
-    margin-bottom: 3px;
+    margin-bottom: 2.5px;
   }
 
   .stage-body {
-    font-size: 8.5pt;
+    font-size: 8.35pt;
     color: #475569;
-    line-height: 1.46;
+    line-height: 1.44;
   }
 
   /* Page 2 Findings 2x2 */
@@ -248,7 +278,7 @@
   }
 
   .finding-head {
-    font-size: 9.1pt;
+    font-size: 9pt;
     font-weight: 700;
     color: #0f172a;
     margin-bottom: 2px;
@@ -259,7 +289,7 @@
   }
 
   .finding-text {
-    font-size: 8.35pt;
+    font-size: 8.3pt;
     color: #475569;
     line-height: 1.44;
   }
@@ -270,14 +300,14 @@
     border-radius: 6px;
     padding: 4.5px 6px;
     background: #ffffff;
-    margin-bottom: 7px;
+    margin-bottom: 7.5px;
   }
 
   .fig-card img {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 55mm;
+    max-height: 58mm;
     object-fit: contain;
     margin: 0 auto;
   }
@@ -290,74 +320,23 @@
     line-height: 1.32;
   }
 
-  /* Limits */
-  .limits-box {
+  /* Limits bottom box */
+  .limits-card {
     background: #fffbeb;
     border: 1px solid #fde68a;
-    border-radius: 6px;
-    padding: 7px 10px;
-    margin-bottom: 8px;
-    font-size: 8.35pt;
-    color: #475569;
-    line-height: 1.44;
+    border-radius: 7px;
+    padding: 8.5px 11px;
+    font-size: 8.55pt;
+    color: #334155;
+    line-height: 1.48;
   }
 
-  .limits-title {
-    font-size: 8.9pt;
-    font-weight: 700;
+  .limits-item + .limits-item {
+    margin-top: 5px;
+  }
+
+  .limits-item strong {
     color: #92400e;
-    margin-bottom: 3px;
-  }
-
-  .limits-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  /* Discussion Card */
-  .discuss-card {
-    background: #f4f8ff;
-    border: 1px solid #bfd7fb;
-    border-radius: 8px;
-    padding: 9px 12px;
-  }
-
-  .discuss-title {
-    font-size: 9.6pt;
-    font-weight: 700;
-    color: #1d4ed8;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #dbeafe;
-  }
-
-  .discuss-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 8.75pt;
-    color: #1e293b;
-    line-height: 1.46;
-  }
-
-  .discuss-item + .discuss-item {
-    margin-top: 5.5px;
-  }
-
-  .badge-num {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #2563eb;
-    color: #ffffff;
-    font-size: 8.2pt;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 2px;
   }
 
   /* Footer */
@@ -377,67 +356,81 @@
 <!-- ==================== PAGE 1 ==================== -->
 <div class="page">
   <header class="doc-header">
-    <div class="doc-title">战争迷雾下的跨地图敌情推断与风险预测</div>
-    <div class="doc-subtitle">阶段性研究整理 · 张博文</div>
+    <div class="doc-title">部分可观测多智能体战术状态推断与风险预测</div>
+    <div class="doc-subtitle">从单图队形表示（TAGNet）到跨地图局部观测在线推理 · 张博文</div>
   </header>
 
   <section class="section">
     <div class="sec-head">
-      <span class="sec-pill">一、研究背景与任务定义</span>
+      <span class="sec-pill">一、实验场景与前序论文（TAGNet）总结</span>
       <span class="sec-line"></span>
     </div>
-    <div class="story-box">
-      <p>
-        本工作基于 5v5 团队竞技游戏（CS2 职业比赛录像），探讨部分可观测多智能体环境下的战术状态推断。此前该方向的代表工作 <strong>TAGNet</strong>（发表于 <em>IEEE Transactions on Games</em>）利用图神经网络建模队员交互，但存在两个限制：<strong>① 假设全局可见</strong>（默认能够获取场上双方所有人的位置）；<strong>② 绑定单张固定地图</strong>（切换至未见过的地图时，坐标与区域体系变化，模型难以直接迁移）。
-      </p>
-      <p>
-        本研究面向<strong>“战争迷雾（防守方无法观察进攻方位置）”</strong>与<strong>“跨地图零样本迁移（测试未训练过的新地图）”</strong>两个条件，仅依据截至当前时刻的公开信息（己方动向、枪声位置、烟雾弹/燃烧瓶效果及击杀记录），在开局 <strong>40 秒</strong>（试探阶段）与 <strong>55 秒</strong>（推进阶段）实时完成两项预测：
-      </p>
-      <div class="task-row">
-        <div class="task-pill"><strong>任务 1（敌情分布估计）：</strong>估计不可见的进攻方主力当前在 A 区、B 区及其他区域的分布概率与校准质量。</div>
-        <div class="task-pill"><strong>任务 2（防守风险预测）：</strong>预测未来数秒内己方防守队员是否发生交火减员（按风险高低排序）。</div>
+
+    <div class="bg-card">
+      <strong>1. 多智能体对抗场景说明（CS2 职业比赛回放）：</strong>
+      环境为三维连续空间中的 5v5 不对称攻防对抗，每回合约 1–2 分钟。场上固定有两个战略目标区（记为 <strong>A 区、B 区</strong>）：5 名<strong>进攻方</strong>从出生点隐蔽推进，需掩护并占领其中一区安置任务装置；5 名<strong>防守方</strong>需协防拦截。回合中双方位置被墙体与地形遮挡（局部可观测），但开枪、投掷物（烟雾弹遮挡视线、燃烧瓶封锁通道）及击杀信息会对场上公开可感。本研究截取回合前期的 <strong>40 秒</strong>（试探阶段，公开线索稀疏）和 <strong>55 秒</strong>（推进阶段，线索逐步累积）作为在线观测切点。
+    </div>
+
+    <div class="bg-grid-2">
+      <div class="sub-panel">
+        <div class="sub-title">2. 原论文 TAGNet 做了什么（IEEE ToG, 2026）</div>
+        <div>
+          TAGNet 在单张固定地图（<code>Dust2</code>）上截取开局前 5 个离散时刻，将防守方 5 名队员的坐标与状态构建为空间交互图，通过图神经网络结合位置与区域标签的多头自监督重建来学习队形向量表示，最终用于离线战术部署聚类分析。
+        </div>
+      </div>
+      <div class="sub-panel teal-accent">
+        <div class="sub-title">3. 原文局限与本文扩展方向</div>
+        <div>
+          TAGNet 依赖<strong>单图绝对坐标与固定区域标注</strong>，且默认<strong>全局状态可见</strong>。本文进一步放松这两个前提：① 支持<strong>跨地图零样本迁移</strong>（5 张图训练、直接测试未见过的第 6 张图）；② 在<strong>仅可见己方与公开事件（无对手位置）</strong>的条件下完成在线战术推断。
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section">
     <div class="sec-head">
-      <span class="sec-pill">二、核心方法与对照设计</span>
+      <span class="sec-pill">二、本文在线推断任务与核心方法</span>
       <span class="sec-line"></span>
     </div>
+
+    <div class="task-row">
+      <div class="task-pill"><strong>任务 1（隐藏对手分布估计）：</strong>在无法看见进攻方位置时，估计其主力当前位于 A 区、B 区及其他区域的概率分布（评价指标：交叉熵误差 CE ↓、概率校准误差 ECE ↓）。</div>
+      <div class="task-pill"><strong>任务 2（防守减员风险预测）：</strong>预判未来数秒内己方防守队员是否发生交火减员，输出按风险高低的排序区分能力（评价指标：Risk AUROC ↑）。</div>
+    </div>
+
     <div class="grid-2">
       <div class="method-card">
-        <div class="method-card-title">1. 跨地图无坐标特征编码</div>
+        <div class="method-card-title">1. 无地图依赖的三维拓扑事件编码</div>
         <div class="method-card-body">
-          剔除全部会绑定具体地图或身份的字段——包括<strong>绝对空间坐标（XYZ）、地图名称、队员槽位编号</strong>。将每条公开事件转换为<strong>无量纲的三维相对距离与发生时间差</strong>（例如某颗烟雾出现于几秒前、距己方及两个防守区的相对比例），由异步序列网络（Transformer）进行时序编码。
+          剔除所有与特定地图或队员身份绑定的字段——包括<strong>绝对空间坐标（XYZ）、地图编号、队员槽位号</strong>。仅保留每条公开事件相对于己方及 A/B 目标区的<strong>无量纲三维相对距离比例与发生时间差</strong>，由异步序列模型（Transformer）连续编码累积事件流。
         </div>
       </div>
       <div class="method-card">
-        <div class="method-card-title">2. 训练期特权辅助监督</div>
+        <div class="method-card-title">2. 训练期特权辅助监督（LUPI）</div>
         <div class="method-card-body">
-          仅靠公开线索直接预测短期减员信号较弱。我们在<strong>训练阶段额外引入真实对手分布、聚集状态及最近敌距</strong>作为多任务辅助监督目标，帮助共享特征提取层学习局势表征；在<strong>测试与推理阶段彻底移除全部真实对手信息</strong>，严格保证无信息泄漏。
+          仅靠稀疏公开线索直接预测短期减员较难拟合。我们在<strong>训练阶段额外引入真实对手分布、聚集度及最近敌距</strong>作为多任务辅助监督目标，引导共享骨干从线索中提炼对抗态势表征；<strong>测试与推理阶段彻底移除全部真实对手标签</strong>，保证严格无泄漏。
         </div>
       </div>
     </div>
 
     <div class="arms-box">
-      <div class="arms-label">为区分不同组件的实际贡献，共设置了四组对照模型：</div>
+      <div class="arms-label">为隔离不同模块的实际贡献，设计四组递进对照模型：</div>
       <div class="grid-4">
         <div class="arm-item">
           <span class="arm-title">① 表格模型基线</span>
-          (CatBoost)<br />输入相同的公开线索统计摘要，作为传统树模型参照。
+          (CatBoost)<br />输入相同的公开线索统计摘要，作为强传统树模型参照。
         </div>
         <div class="arm-item">
           <span class="arm-title">② 无辅助序列模型</span>
-          (M2)<br />结构相同的 Transformer 读取事件流，但训练期不加特权辅助监督。
+          (M2)<br />同架构 Transformer 读取事件流，训练期不加特权辅助监督。
         </div>
         <div class="arm-item arm-main">
           <span class="arm-title">③ 训练期辅助（主方案）</span>
-          (M3-aux-only)<br />训练期加入多任务辅助监督；测试时直接输出风险，不将预测敌情概率连入风险头。
+          (M3-aux-only)<br />训练期加多任务辅助监督；测试时直接用共享表示输出风险，不连入预测敌情概率。
         </div>
         <div class="arm-item">
-          <span class="arm-title">④ 显式连线模型</span>
-          (M3)<br />在 ③ 基础上，测试时把预测的敌情概率显式接入风险头，检验该连接是否必要。
+          <span class="arm-title">④ 显式连线对照</span>
+          (M3)<br />在 ③ 基础上，测试时把预测敌情概率显式接入风险头，验证概率瓶颈是否必要。
         </div>
       </div>
     </div>
@@ -445,103 +438,93 @@
 
   <section class="section" style="margin-bottom: 0;">
     <div class="sec-head">
-      <span class="sec-pill">三、数据划分与跨年验证流程</span>
+      <span class="sec-pill">三、跨地图与跨年度验证协议</span>
       <span class="sec-line"></span>
     </div>
     <div class="grid-3">
       <div class="stage-card">
-        <div class="stage-title">2023–2024 源训练</div>
-        <div class="stage-body">6 张比赛地图严格采用留一交叉验证：<strong>每次用 5 张图训练、直接测试未见过的第 6 张图</strong>，每组配置训练 3 个随机种子并做概率集成。</div>
+        <div class="stage-title">2023–2024 源训练（留一法）</div>
+        <div class="stage-body">在 6 张职业比赛地图上做严格留一交叉验证：<strong>5 张图训练、直接测试未见过的第 6 张图</strong>，每组配置训练 3 个随机种子做概率集成。</div>
       </div>
       <div class="stage-card">
-        <div class="stage-title">2025 开发调优</div>
-        <div class="stage-body">在 2025 年 <strong>21 场赛事</strong>上完成特征对齐、对照设计与消融筛选；确定最终方案后冻结全部模型权重、代码与评测指标。</div>
+        <div class="stage-title">2025 开发验证（21 场赛事）</div>
+        <div class="stage-body">完成输入特征对齐、对照设计与消融筛选；确定结构与假说后冻结全部模型权重、代码与评测指标。</div>
       </div>
       <div class="stage-card">
-        <div class="stage-title">2026 独立测试</div>
-        <div class="stage-body">在完全未参与开发调优的 2026 年 <strong>20 场赛事</strong>（40 秒 <strong>25,516</strong> 窗、55 秒 <strong>21,505</strong> 窗）上零重训前向评测，用 10,000 次赛事整群抽样估计 95% 置信区间。</div>
+        <div class="stage-title">2026 独立测试（20 场赛事）</div>
+        <div class="stage-body">在未参与开发调优的 2026 年赛事（40s 共 <strong>25,516</strong> 窗、55s 共 <strong>21,505</strong> 窗）上零重训前向评测，按赛事整群抽样 10,000 次估计 95% 置信区间。</div>
       </div>
     </div>
   </section>
 
   <footer class="doc-footer">
-    <span>跨地图部分可观测战术推断 · 阶段性研究整理</span>
+    <span>部分可观测多智能体战术状态推断与风险预测 · 研究整理</span>
     <span>第 1 页 / 共 2 页</span>
   </footer>
 </div>
 
 <!-- ==================== PAGE 2 ==================== -->
 <div class="page">
-  <section class="section" style="margin-bottom: 7px;">
+  <section class="section" style="margin-bottom: 8px;">
     <div class="sec-head" style="margin-bottom: 6px;">
-      <span class="sec-pill">四、主要实验结果（2026 独立测试集）</span>
+      <span class="sec-pill">四、主要实验结果（2026 独立测试集验证）</span>
       <span class="sec-line"></span>
     </div>
 
     <div class="findings-grid">
       <div class="finding-card">
-        <div class="finding-head">1. 敌情估计与概率校准：<span class="hl">序列模型优于表格基线</span></div>
-        <div class="finding-text">在相同公开输入下，序列模型在 40 秒和 55 秒的交叉熵与校准误差（ECE）两年均占优；在线索更丰富的 55 秒优势更明显（6 图均值降 <strong>0.030</strong>，不含 Nuke 降 <strong>0.047</strong>）。</div>
+        <div class="finding-head">1. 敌情分布估计与校准：<span class="hl">序列模型优于表格基线</span></div>
+        <div class="finding-text">相同公开线索下，序列模型在 40 秒和 55 秒的交叉熵与校准误差（ECE）两年均占优；线索累积更多的 55 秒优势扩大（6 图均值降 <strong>0.030</strong>，不含 Nuke 降 <strong>0.047</strong>）。</div>
       </div>
       <div class="finding-card">
         <div class="finding-head">2. 训练期辅助监督：<span class="hl">40 秒早期风险排序稳定提升</span></div>
-        <div class="finding-text">测试零泄密条件下，训练期辅助使 40 秒风险 AUROC 两年稳定提升（2025 为 <strong>+0.0066</strong>，2026 为 <strong>+0.0093</strong>）；55 秒差异幅度较小且置信区间跨零。</div>
+        <div class="finding-text">测试零泄密下，训练期辅助使 40 秒风险 AUROC 两年稳定提升（2025 <strong>+0.0066</strong>，2026 <strong>+0.0093</strong>）；55 秒差异较小且置信区间跨零。</div>
       </div>
       <div class="finding-card">
         <div class="finding-head">3. 消融结论：<span class="hl">显式连线无额外增益，静态直拼退化</span></div>
-        <div class="finding-text">① 将预测敌情概率显式接入风险头（M3 vs M3-aux-only）在 40 秒未检出明确差异、55 秒略降 <strong>-0.0012</strong>；② 2025 尝试将 146 维静态特征拼入神经风险头导致下降 <strong>-0.018</strong>，未采用。</div>
+        <div class="finding-text">① 测试期把预测敌情概率显式接入风险头在 40 秒未检出明确差异、55 秒略降 <strong>-0.0012</strong>；② 2025 尝试把 146 维静态特征直拼进神经风险头导致下降 <strong>-0.018</strong>，已弃用。</div>
       </div>
       <div class="finding-card">
         <div class="finding-head">4. 推理效率：<span class="hl">纯 CPU 单次预测约 3 毫秒</span></div>
-        <div class="finding-text">主方案测试时仅需单一网络（33.7 万参数），普通 CPU 单窗推理中位耗时为 <strong>2.67 ms</strong>（40 秒）/ <strong>3.00 ms</strong>（55 秒），批处理吞吐约 <strong>2,000 窗/秒</strong>。</div>
+        <div class="finding-text">主方案测试期仅需单一网络（33.7 万参数），普通 CPU 单窗推理中位耗时 <strong>2.67 ms</strong>（40s）/ <strong>3.00 ms</strong>（55s），批处理吞吐约 <strong>2,000 窗/秒</strong>，较双网络基线 M2 快近一倍。</div>
       </div>
     </div>
 
     <div class="fig-card">
       <img src="figures/brief_zh_fig1.png" alt="2025 vs 2026 核心指标对比" />
       <div class="fig-cap">
-        <strong>图 1（跨年复现情况）：</strong>2025 开发集（蓝点）与 2026 独立测试集（橙方）趋势基本一致，误差棒为 95% 赛事整群置信区间（跨过零线表示未检出明确差异）。
+        <strong>图 1（跨年结果复现）：</strong>2025 开发集（蓝点）与 2026 独立测试集（橙方）趋势高度一致，误差棒为 95% 赛事整群抽样置信区间（跨虚线表示未检出明确差异）。
       </div>
     </div>
 
     <div class="fig-card" style="margin-bottom: 0;">
       <img src="figures/brief_zh_fig2.png" alt="2026 逐图误差与概率校准" />
       <div class="fig-cap">
-        <strong>图 2（2026 分地图误差与校准表现）：</strong>左图为 55 秒各图交叉熵对比（Nuke 为上下双层结构）；右图为类别校准误差 ECE 对比，序列模型整体校准更稳。
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="margin-bottom: 7px;">
-    <div class="limits-box">
-      <div class="limits-title">五、目前存在的两个局限</div>
-      <div class="limits-cols">
-        <div><strong>① 上下双层结构地图（Nuke）迁移较弱：</strong>在 5 张平面连通为主的地图上序列模型优势明显，但在立体双层叠加的 Nuke 上，零样本外推敌情分布仍弱于树模型（已完整计入 6 图总指标，后续拟单独做误差分析）。</div>
-        <div><strong>② 55 秒后期与含全局快照的树模型存在互补：</strong>若树模型额外输入 163 维静态快照与地图寻路距离特征，在 55 秒风险排序上仍高于纯事件流模型约 <strong>0.0063</strong>，说明比赛后期需要持久空间状态补充。</div>
+        <strong>图 2（2026 分地图误差与校准表现）：</strong>左图为 55 秒各图交叉熵对比（Nuke 为上下双层架构）；右图为类别校准误差 ECE 对比，序列模型校准误差整体更低。
       </div>
     </div>
   </section>
 
   <section class="section" style="margin-bottom: 0;">
-    <div class="discuss-card">
-      <div class="discuss-title">六、希望请教的几个问题</div>
-      <div class="discuss-item">
-        <span class="badge-num">1</span>
-        <div><strong>工作定位与投稿评估：</strong>从问题设定和当前跨年验证结果来看，这项工作是否具备整理成英文论文（例如对照 TAGNet 所在的 <em>IEEE Transactions on Games</em>）的基础？</div>
+    <div class="sec-head" style="margin-bottom: 7px;">
+      <span class="sec-pill">五、当前局限与后续分析重点</span>
+      <span class="sec-line"></span>
+    </div>
+    <div class="limits-card">
+      <div class="limits-item">
+        <strong>1. 垂直双层结构地图（Nuke）的跨图迁移短板：</strong>6 张测试地图中有 5 张接近单层平面连通结构，序列模型跨图迁移效果较好；唯独 <code>Nuke</code> 为上下双层垂直重叠建筑（相同水平投影位置分属上下两层通道），零样本外推敌情分布时仍弱于树模型。当前主指标已完整计入该地图表现，后续拟针对三维垂直拓扑的泛化失效做专门误差分析。
       </div>
-      <div class="discuss-item">
-        <span class="badge-num">2</span>
-        <div><strong>与本科毕设的衔接：</strong>下学期本科毕设是直接以这项研究作为主体来写，还是毕设另做应用或延展方向、把两块工作分开推进更合适？</div>
+      <div class="limits-item">
+        <strong>2. 回合中后期（55 秒）动态事件流与静态空间快照的互补性：</strong>当允许表格树模型额外接入 163 维全局静态位置快照与地图导航最短路径先验（<code>tok_u3d_plus</code>）时，其在 55 秒风险排序上仍领先纯事件流模型约 <strong>0.0063</strong>，说明比赛进行至后期时，持久的全局空间几何状态仍提供事件流之外的互补信息。
       </div>
-      <div class="discuss-item">
-        <span class="badge-num">3</span>
-        <div><strong>后续完善建议：</strong>如果继续整理完善，您认为目前最优先需要补充哪部分内容（例如补充 2–3 个典型回合的局势演化可视化分析）？</div>
+      <div class="limits-item">
+        <strong>3. 定性案例补充方向：</strong>目前定量统计与推理开销基准均已就绪，后续计划从 2025 开发集中选取 2–3 个典型回合（含平面图成功推断样例与 <code>Nuke</code> 失败样例）绘制二维平面轨迹与概率演化图，用于直观展示模型决策过程。
       </div>
     </div>
   </section>
 
   <footer class="doc-footer">
-    <span>注：2026 年结果基于冻结模型零重训前向推理所得</span>
+    <span>注：2026 年全部结果均基于冻结权重零重训前向推理所得</span>
     <span>第 2 页 / 共 2 页</span>
   </footer>
 </div>
